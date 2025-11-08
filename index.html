@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated Pathophysiology and Pharmacology</title>
+    
+    <!-- Load Tailwind CSS for base styling and layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Tone.js for quiz sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    
+    <!-- Google Fonts (Added Merriweather and Lobster) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Pixelify+Sans:wght@400;700&family=Space+Mono:wght@400;700&family=Merriweather:wght@400;700&family=Lobster&display=swap" rel="stylesheet">
+
+    <!-- 
+      This <style> block contains all custom CSS, including:
+      1. Base styles and micro-interactions (hovers, transitions).
+      2. The complete "Design Theme" system.
+      3. All styling for the interactive Quiz Modal.
+    -->
+    <style>
+        /* Base Styles & Font */
+        :root {
+            /* Default Font (Overridden by JS) */
+            --font-main: 'Inter', sans-serif;
+            --font-accent: 'Inter', sans-serif;
+            
+            /* Default Accent Color (Overridden by JS) */
+            --bg-button: #2a6fdb;
+            --bg-button-hover: #255dba;
+            --bg-button-accent: #1e4b9f;
+            --border-accent: #2a6fdb;
+            --text-link: #2a6fdb;
+
+            /* Base Theme Variables */
+            --bg-primary: #f4f7f6;
+            --bg-secondary: #ffffff;
+            --bg-accent: #e0e6e3;
+            --bg-header: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #555555;
+            --text-on-button: #ffffff;
+            --border-primary: #d1d1d1;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-hard: 5px 5px 0px #000;
+            --border-radius-sm: 0.375rem; /* 6px */
+            --border-radius-md: 0.5rem;   /* 8px */
+            --border-radius-lg: 0.75rem;  /* 12px */
+            --backdrop-blur: 0;
+            --bg-image: linear-gradient(-45deg, var(--bg-primary), var(--bg-accent), var(--bg-primary));
+        }
+
+        /* --- Theme: Dark Mode --- */
+        .theme-dark {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2c2c2c;
+            --bg-accent: #3d3d3d;
+            --bg-header: #2c2c2c;
+            --text-primary: #f5f5f5;
+            --text-secondary: #aaaaaa;
+            --text-on-button: #ffffff;
+            --border-primary: #4a4a4a;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.25);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.25);
+        }
+
+        /* --- Theme: Glassmorphism --- */
+        .theme-glassmorphism {
+            --bg-primary: #f0f0f0; /* Fallback */
+            --bg-secondary: rgba(255, 255, 255, 0.25);
+            --bg-accent: rgba(255, 255, 255, 0.15);
+            --bg-header: rgba(255, 255, 255, 0.4);
+            --text-primary: #1a1a1a;
+            --text-secondary: #333333;
+            --text-on-button: #ffffff;
+            --border-primary: rgba(255, 255, 255, 0.4);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --border-radius-lg: 1rem; /* 16px */
+            --backdrop-blur: 10px;
+            --bg-image: radial-gradient(circle at 10% 20%, rgb(151, 219, 238) 0%, rgb(18, 190, 224) 90.1%);
+        }
+        /* Glassmorphism uses RGBA for its accents, this is handled by JS */
+        
+        /* --- Theme: Neo-Brutalism --- */
+        .theme-neo-brutalism {
+            --font-main: 'Space Mono', monospace;
+            --font-accent: 'Space Mono', monospace;
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --bg-accent: #fff800; /* Bright yellow */
+            --bg-header: #ffffff;
+            --bg-button: #fff800; /* Overridden by JS, but this is default */
+            --bg-button-hover: #fff800;
+            --bg-button-accent: #00e88c;
+            --text-primary: #000000;
+            --text-secondary: #000000;
+            --text-on-button: #000000;
+            --text-link: #ff007a;
+            --border-primary: #000000;
+            --border-accent: #000000; /* Overridden by JS */
+            --shadow-sm: 2px 2px 0px #000;
+            --shadow-md: 5px 5px 0px #000;
+            --shadow-lg: 8px 8px 0px #000;
+            --border-radius-sm: 0;
+            --border-radius-md: 0;
+            --border-radius-lg: 0;
+        }
+
+        /* --- Theme: Retro 8-bit --- */
+        .theme-retro {
+            --font-main: 'Pixelify Sans', sans-serif;
+            --font-accent: 'Pixelify Sans', sans-serif;
+            --bg-primary: #c2c2c2;
+            --bg-secondary: #dddddd;
+            --bg-accent: #a0a0a0;
+            --bg-header: #dddddd;
+            --text-primary: #0d0d0d;
+            --text-secondary: #1a1a1a;
+            --text-on-button: #ffffff;
+            --border-primary: #1a1a1a;
+            --shadow-sm: none;
+            --shadow-md: none;
+            --shadow-lg: none;
+            --border-radius-sm: 0;
+            --border-radius-md: 0;
+            --border-radius-lg: 0;
+        }
+        .theme-retro .card, .theme-retro header, .theme-retro .nav-button, .theme-retro .quiz-modal-content {
+            border: 4px solid #1a1a1a;
+            image-rendering: pixelated; /* Sharp edges */
+        }
+        .theme-retro .nav-button.active {
+            background-image: linear-gradient(45deg, #888 25%, transparent 25%, transparent 75%, #888 75%, #888), linear-gradient(45deg, #888 25%, transparent 25%, transparent 75%, #888 75%, #888);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+        }
+
+        /* --- Theme: Organic / Fluid --- */
+        .theme-organic {
+            --bg-primary: #f5fdf5;
+            --bg-secondary: #ffffff;
+            --bg-accent: #e6f5e6;
+            --bg-header: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4d4d4d;
+            --text-on-button: #ffffff;
+            --border-primary: #d1d1d1;
+            --border-radius-sm: 12px;
+            --border-radius-md: 16px;
+            --border-radius-lg: 30px; /* Very rounded */
+            --bg-image: radial-gradient(circle at 10% 20%, rgba(162, 233, 162, 0.6) 0%, rgba(213, 255, 213, 0.4) 90.1%);
+        }
+        .theme-organic .card {
+            border: none;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* --- Theme: Cyberpunk / Futuristic --- */
+        .theme-cyberpunk {
+            --font-main: 'Space Mono', monospace;
+            --font-accent: 'Space Mono', monospace;
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #1a1a2a;
+            --bg-accent: #2a2a4a;
+            --bg-header: #1a1a2a;
+            --text-primary: #00f0ff;
+            --text-secondary: #cccccc;
+            --text-on-button: #000000;
+            --text-link: #ff00ff;
+            --border-primary: #00f0ff;
+            --shadow-sm: 0 0 5px #00f0ff, 0 0 10px #00f0ff;
+            --shadow-md: 0 0 10px #00f0ff, 0 0 20px #00f0ff;
+            --shadow-lg: 0 0 20px #00f0ff, 0 0 40px #00f0ff;
+            --border-radius-sm: 0;
+            --border-radius-md: 0;
+            --border-radius-lg: 0;
+        }
+        .theme-cyberpunk .card, .theme-cyberpunk header, .theme-cyberpunk .nav-button, .theme-cyberpunk .quiz-modal-content {
+            border: 1px solid var(--border-primary);
+            box-shadow: var(--shadow-sm);
+        }
+        .theme-cyberpunk .nav-button.active {
+            background-color: var(--text-primary);
+            color: var(--bg-primary);
+            box-shadow: var(--shadow-md);
+        }
+        .theme-cyberpunk .quiz-button:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        /* --- General App Styling --- */
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            background-image: var(--bg-image);
+            background-attachment: fixed;
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            transition: background-color 0.3s ease, color 0.3s ease, font-family 0.3s ease;
+            scroll-behavior: smooth;
+        }
+        
+        /* Glassmorphism background blur */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: inherit;
+            background-attachment: fixed;
+            background-size: cover;
+            filter: blur(var(--backdrop-blur));
+            z-index: -1;
+            transition: filter 0.3s ease;
+        }
+
+        header {
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border-primary);
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(var(--backdrop-blur));
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-primary);
+            margin: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        /* Neo-Brutalism Button Hover */
+        .theme-neo-brutalism .nav-button:hover,
+        .theme-neo-brutalism .quiz-button:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 8px 8px 0px #000;
+        }
+        .theme-neo-brutalism .nav-button:active,
+        .theme-neo-brutalism .quiz-button:active {
+            transform: translate(0px, 0px);
+            box-shadow: 5px 5px 0px #000;
+        }
+        
+        /* Main Content Section */
+        .content-section {
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .content-section.active {
+            display: block; /* Shown by JS */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Micro-interactions & Component Styling --- */
+        .nav-button {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 2px solid var(--border-primary);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background-color: var(--bg-accent);
+        }
+        .nav-button.active {
+            background-color: var(--bg-button);
+            color: var(--text-on-button);
+            border-color: var(--bg-button-accent);
+            box-shadow: var(--shadow-md);
+        }
+        .theme-neo-brutalism .nav-button.active {
+            background-color: var(--bg-button-accent);
+            color: var(--text-on-button);
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-primary);
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(var(--backdrop-blur));
+            transition: all 0.3s ease;
+        }
+        
+        .theme-neo-brutalism .card {
+             border: 2px solid var(--border-primary);
+        }
+
+        .dropdown {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-primary);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            font-weight: 600;
+            transition: all 0.2s ease;
+            -moz-appearance: none;
+            -webkit-appearance: none;
+            appearance: none;
+            padding: 0.5rem 2.5rem 0.5rem 1rem;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1.5em 1.5em;
+        }
+        .theme-neo-brutalism .dropdown {
+            border: 2px solid var(--border-primary);
+        }
+        
+        .dropdown-label {
+            font-size: 0.875rem; /* 14px */
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        h2.section-title {
+            font-family: var(--font-accent);
+            font-size: 2.25rem; /* 36px */
+            font-weight: 700;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--border-accent);
+            padding-bottom: 0.5rem;
+            transition: border-color 0.3s ease;
+        }
+
+        h3.card-title {
+            font-family: var(--font-accent);
+            font-size: 1.5rem; /* 24px */
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        a, .text-link {
+            color: var(--text-link);
+            transition: color 0.3s ease;
+        }
+        a:hover, .text-link:hover {
+            text-decoration: underline;
+        }
+
+        ul.content-list {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            color: var(--text-secondary);
+        }
+        ul.content-list li {
+            margin-bottom: 0.5rem;
+        }
+        .drug-list-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed var(--border-primary);
+        }
+        @media (min-width: 768px) {
+            .drug-list-item {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+        .drug-list-item strong {
+            color: var(--text-primary);
+            flex-shrink: 0;
+            margin-right: 1rem;
+        }
+        
+        .quiz-button {
+            background-color: var(--bg-button);
+            color: var(--text-on-button);
+            border: 2px solid var(--bg-button-accent);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.2s ease;
+        }
+        .quiz-button:hover {
+            background-color: var(--bg-button-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .quiz-button:active {
+            transform: translateY(0);
+            box-shadow: var(--shadow-sm);
+        }
+        .quiz-button-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 2px solid var(--border-primary);
+        }
+        .quiz-button-secondary:hover {
+            background-color: var(--bg-accent);
+            color: var(--text-primary);
+        }
+        
+        .theme-neo-brutalism .quiz-button {
+            border: 2px solid var(--border-primary);
+        }
+        .theme-neo-brutalism .quiz-button-secondary {
+            border: 2px solid var(--border-primary);
+        }
+
+        /* --- Quiz Modal Styling --- */
+        .quiz-modal {
+            position: fixed;
+            z-index: 50;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+        .quiz-modal.hidden {
+            display: none;
+        }
+
+        .quiz-modal-content {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-primary);
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* Animated background for quiz */
+            background-size: 400% 400%;
+            background-image: linear-gradient(
+                -45deg, 
+                var(--bg-primary), 
+                var(--bg-accent), 
+                var(--bg-primary)
+            );
+            animation: gradientBG 15s ease infinite;
+        }
+        
+        .theme-glassmorphism .quiz-modal-content {
+            background-color: var(--bg-secondary);
+            backdrop-filter: var(--backdrop-blur);
+        }
+        
+        .theme-neo-brutalism .quiz-modal-content {
+            border: 2px solid var(--border-primary);
+            animation: none; /* Disable gradient animation */
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .quiz-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-primary);
+        }
+        .quiz-header-title {
+            font-family: var(--font-accent);
+            font-size: 1.5rem; /* 24px */
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .quiz-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        .quiz-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-primary);
+            background-color: var(--bg-accent);
+        }
+        
+        .theme-glassmorphism .quiz-footer {
+             background-color: transparent;
+        }
+
+        /* Quiz Settings */
+        .quiz-setting {
+            margin-bottom: 1rem;
+        }
+        .quiz-setting label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        .quiz-select {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-primary);
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+        }
+        
+        .theme-neo-brutalism .quiz-select {
+            border: 2px solid var(--border-primary);
+        }
+
+        /* Quiz View */
+        .quiz-timer-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: var(--bg-accent);
+            border-radius: var(--border-radius-sm);
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        .quiz-timer-bar {
+            height: 100%;
+            width: 100%;
+            background-color: var(--bg-button-accent);
+            transition: width 0.1s linear, background-color 0.3s ease;
+        }
+        .quiz-timer-bar.flashing {
+            background-color: #e11d48; /* Red */
+            animation: flash 1s infinite;
+        }
+        @keyframes flash {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .quiz-question-text {
+            font-size: 1.25rem; /* 20px */
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-answer-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        .quiz-answer-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-primary);
+            border-radius: var(--border-radius-md);
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .quiz-answer-btn:hover:not(:disabled) {
+            background-color: var(--bg-accent);
+            border-color: var(--border-accent);
+            transform: translateX(5px);
+        }
+        .quiz-answer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .quiz-answer-btn.correct {
+            background-color: #22c55e; /* Green */
+            border-color: #16a34a;
+            color: white;
+        }
+        .quiz-answer-btn.incorrect {
+            background-color: #ef4444; /* Red */
+            border-color: #dc2626;
+            color: white;
+        }
+        
+        .theme-neo-brutalism .quiz-answer-btn {
+            border: 2px solid var(--border-primary);
+        }
+        .theme-neo-brutalism .quiz-answer-btn:hover:not(:disabled) {
+            transform: translate(-3px, -3px);
+            box-shadow: 5px 5px 0px #000;
+        }
+        .theme-neo-brutalism .quiz-answer-btn.correct {
+            background-color: #22c55e;
+            color: black;
+        }
+         .theme-neo-brutalism .quiz-answer-btn.incorrect {
+            background-color: #ef4444;
+            color: black;
+        }
+
+        .quiz-feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: var(--bg-accent);
+            border-radius: var(--border-radius-md);
+            color: var(--text-secondary);
+        }
+        .quiz-feedback.correct {
+            background-color: #dcfce7; /* Light Green */
+            color: #15803d;
+        }
+        .quiz-feedback.incorrect {
+            background-color: #fee2e2; /* Light Red */
+            color: #b91c1c;
+        }
+        .theme-neo-brutalism .quiz-feedback {
+            border: 2px solid var(--border-primary);
+        }
+
+        /* --- Theme Overrides for Animation --- */
+        body.theme-glassmorphism,
+        body.theme-organic {
+            background-size: cover;
+            animation: none;
+        }
+        body.theme-neo-brutalism,
+        body.theme-retro {
+            background-size: cover;
+            animation: none;
+            background-image: none; /* Fallback to bg-color */
+        }
+
+        /* --- NEW: Per-Answer Animation Container --- */
+        #answer-animation-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 100;
+        }
+        
+        /* NEW: Falling Thumb Down (Incorrect) */
+        .thumb-down {
+            position: absolute;
+            font-size: 3rem; /* 48px */
+            animation: fall-and-fade 1.5s ease-in forwards;
+        }
+        @keyframes fall-and-fade {
+            from {
+                transform: translateY(100px) scale(0.5);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(300px) scale(1.2);
+                opacity: 0;
+            }
+        }
+        
+        /* NEW: Per-Answer Confetti (Correct) */
+        .mini-confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 15px;
+            opacity: 0.8;
+            animation: mini-fall 2s linear forwards;
+        }
+        @keyframes mini-fall {
+            from {
+                transform: translateY(50px) rotate(0deg);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(300px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* NEW: Per-Answer Balloon (Correct) */
+        .mini-balloon {
+            position: absolute;
+            width: 40px;
+            height: 55px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 0.7;
+            animation: mini-rise 2.5s ease-in-out forwards;
+        }
+        @keyframes mini-rise {
+            from {
+                transform: translateY(200px) scale(0.3);
+                opacity: 0.7;
+            }
+            to {
+                transform: translateY(-50px) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        /* NEW: Per-Answer Firework (Correct) */
+        .mini-firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: firework-explode 0.7s ease-out forwards;
+            opacity: 1;
+        }
+        
+        @keyframes firework-explode {
+            from {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+            to {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+
+        /* Quiz Results */
+        #quiz-results-view {
+            position: relative; /* For celebration animations */
+        }
+        
+        .quiz-results-celebration {
+            font-size: 3rem; /* 48px */
+            text-align: center;
+            animation: celebrate 0.5s ease;
+        }
+        @keyframes celebrate {
+            0% { transform: scale(0.5); }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        #celebration-animation-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 20px;
+            opacity: 0.8;
+            animation: fall 5s linear infinite;
+        }
+
+        @keyframes fall {
+            from {
+                transform: translateY(-50px) rotate(0deg);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(calc(90vh - 100px)) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .balloon {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 0.7;
+            animation: rise 6s ease-in-out infinite;
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 15px;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        @keyframes rise {
+            from {
+                transform: translateY(calc(90vh - 100px)) translateX(0);
+                opacity: 0.7;
+            }
+            to {
+                transform: translateY(-100px) translateX(calc(100px * (0.5 - var(--drift, 0.5))));
+                opacity: 0;
+            }
+        }
+
+        .quiz-results-score {
+            font-size: 1.5rem; /* 24px */
+            font-weight: 600;
+            text-align: center;
+            color: var(--text-primary);
+            margin-top: 1rem;
+        }
+        .quiz-results-summary {
+            font-size: 1.125rem; /* 18px */
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Quiz Review */
+        .quiz-review-item {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed var(--border-primary);
+        }
+        .quiz-review-question {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+        .quiz-review-answer {
+            padding: 0.5rem;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 0.5rem;
+        }
+        .quiz-review-answer.correct {
+            background-color: #dcfce7; /* Light Green */
+        }
+        .quiz-review-answer.your-answer-incorrect {
+            background-color: #fee2e2; /* Light Red */
+        }
+        .quiz-review-answer.skipped {
+            background-color: var(--bg-accent);
+        }
+        .quiz-review-rationale {
+            font-style: italic;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+    </style>
+</head>
+
+<body class="theme-flat">
+
+    <!-- 
+      ==================================================================
+      MAIN HEADER & NAVIGATION
+      ==================================================================
+    -->
+    <header class="p-4 md:p-6 sticky top-0 z-40">
+        <div class="container mx-auto flex flex-col items-center">
+            <!-- Title -->
+            <h1 class="text-2xl md:text-3xl font-bold text-center" style="color: var(--text-primary); font-family: var(--font-accent);">
+                Integrated Pathophysiology and Pharmacology
+            </h1>
+            <!-- Subtitle -->
+            <p class="text-lg md:text-xl text-center" style="color: var(--text-secondary); font-family: var(--font-accent);">
+                Respiratory, Gastrointestinal, Infectious
+            </p>
+            
+            <!-- Customization Controls -->
+            <div class="flex flex-wrap justify-center items-center gap-4 mt-4">
+                <!-- Theme Switcher -->
+                <div class="flex items-center gap-2">
+                    <label for="theme-switcher" class="dropdown-label">Theme:</label>
+                    <select id="theme-switcher" class="dropdown">
+                        <option value="theme-flat" selected>Flat Design</option>
+                        <option value="theme-dark">Dark Mode</option>
+                        <option value="theme-glassmorphism">Glassmorphism</option>
+                        <option value="theme-neo-brutalism">Neo-Brutalism</option>
+                        <option value="theme-retro">Retro 8-bit</option>
+                        <option value="theme-organic">Organic / Fluid</option>
+                        <option value="theme-cyberpunk">Cyberpunk</option>
+                    </select>
+                </div>
+                <!-- Font Switcher -->
+                <div class="flex items-center gap-2">
+                    <label for="font-switcher" class="dropdown-label">Font:</label>
+                    <select id="font-switcher" class="dropdown">
+                        <option value="'Inter', sans-serif" selected>Sans-Serif</option>
+                        <option value="'Merriweather', serif">Serif</option>
+                        <option value="'Space Mono', monospace">Monospace</option>
+                        <option value="'Lobster', cursive">Cursive</option>
+                    </select>
+                </div>
+                <!-- Color Switcher -->
+                <div class="flex items-center gap-2">
+                    <label for="color-switcher" class="dropdown-label">Accent:</label>
+                    <select id="color-switcher" class="dropdown">
+                        <option value="blue" selected>Blue</option>
+                        <option value="green">Green</option>
+                        <option value="red">Red</option>
+                        <option value="purple">Purple</option>
+                        <option value="orange">Orange</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="container mx-auto mt-4 grid grid-cols-2 md:grid-cols-4 gap-2">
+            <button class="nav-button p-3" data-section="respiratory">Respiratory</button>
+            <button class="nav-button p-3" data-section="gastrointestinal">Gastrointestinal</button>
+            <button class="nav-button p-3" data-section="infectious">Infectious Diseases</button>
+            <button id="open-quiz-btn" class="nav-button p-3 active" data-section="quiz">
+                Start Quiz
+                <span class="ml-1" role="img" aria-label="sparkles">✨</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- 
+      ==================================================================
+      MAIN CONTENT AREA
+      ==================================================================
+    -->
+    <main class="container mx-auto p-4 md:p-6">
+
+        <!-- 
+          ==================================
+          RESPIRATORY SYSTEM CONTENT
+          ==================================
+        -->
+        <section id="respiratory" class="content-section space-y-6">
+            <h2 class="section-title">Respiratory System</h2>
+            
+            <!-- Asthma Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Asthma</h3>
+                    <p class="mt-2" style="color: var(--text-secondary);">
+                        A chronic inflammatory disease of the airways characterized by episodes of acute bronchoconstriction.
+                    </p>
+                    <div class="mt-4 grid md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold" style="color: var(--text-primary);">Triggers & Etiology</h4>
+                            <ul class="content-list mt-2">
+                                <li>Inhaled allergens (pollen, dust)</li>
+                                <li>Air pollutants (smoke, perfume)</li>
+                                <li>Viral upper respiratory tract infections</li>
+                                <li>Non-specific stimuli (cold air, exercise)</li>
+                                <li>Medications (Aspirin, NSAIDs, β-blockers)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold" style="color: var(--text-primary);">Pathophysiology</h4>
+                            <ul class="content-list mt-2">
+                                <li>Bronchoconstriction (smooth muscle contraction)</li>
+                                <li>Inflammation (bronchial wall)</li>
+                                <li>Increased mucus secretion</li>
+                                <li>Mast cell degranulation (releases histamine, TNF-α)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COPD Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Chronic Obstructive Pulmonary Disease (COPD)</h3>
+                    <p class="mt-2" style="color: var(--text-secondary);">
+                        A chronic, irreversible obstruction of airflow that is usually progressive. The key difference from asthma is the irreversible nature of the obstruction.
+                    </p>
+                    <div class="mt-4 grid md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold" style="color: var(--text-primary);">Triggers & Etiology</h4>
+                            <ul class="content-list mt-2">
+                                <li>Long-term smoking (primary cause)</li>
+                                <li>Respiratory tract infections</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold" style="color: var(--text-primary);">Pathophysiology</h4>
+                            <ul class="content-list mt-2">
+                                <li>Chronic bronchitis (inflammation, mucus hypersecretion)</li>
+                                <li>Emphysema (destruction of alveolar walls)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Respiratory Drugs Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Drugs for Obstructive Airway Diseases</h3>
+                    
+                    <h4 class="font-semibold mt-4" style="color: var(--text-primary);">Bronchodilators</h4>
+                    <div class="mt-2" style="color: var(--text-secondary);">
+                        <div class="drug-list-item">
+                            <strong>β2-Adrenoceptor Agonists:</strong>
+                            <span>Salbutamol (short-acting), Salmeterol (long-acting). Relax smooth muscle.</span>
+                        </div>
+                        <div class="drug-list-item">
+                            <strong>Anticholinergics:</strong>
+                            <span>Ipratropium bromide. Blocks muscarinic (M3) receptors. Slow onset.</span>
+                        </div>
+                        <div class="drug-list-item">
+                            <strong>Xanthines:</strong>
+                            <span>Theophylline. Inhibits phosphodiesterase to increase cAMP, causing bronchodilation.</span>
+                        </div>
+                    </div>
+
+                    <h4 class="font-semibold mt-6" style="color: var(--text-primary);">Anti-inflammatory Agents</h4>
+                    <div class="mt-2" style="color: var(--text-secondary);">
+                        <div class="drug-list-item">
+                            <strong>Corticosteroids:</strong>
+                            <span>Beclomethasone, Fluticasone. Depress inflammatory response. First-choice for persistent asthma.</span>
+                        </div>
+                        <div class="drug-list-item">
+                            <strong>Antileukotrienes:</strong>
+                            <span>Montelukast (LTD4 receptor antagonist), Zileuton (LOX inhibitor).</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Allergic Rhinitis & Cough Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Allergic Rhinitis & Cough</h3>
+                    <h4 class="font-semibold mt-4" style="color: var(--text-primary);">Allergic Rhinitis</h4>
+                    <p class="mt-2" style="color: var(--text-secondary);">Inflammation of nasal mucous membranes caused by allergens. Mediated by histamine, leukotrienes, etc.</p>
+                    <ul class="content-list mt-2">
+                        <li><strong>Antihistamines:</strong> Loratadine, Cetirizine (2nd gen, non-drowsy preferred).</li>
+                        <li><strong>Decongestants:</strong> Ephedrine. Vasoconstriction of nasal blood vessels. (Risk of rebound congestion).</li>
+                        <li><strong>Intranasal Corticosteroids:</strong> Beclomethasone, Fluticasone. Very effective, minimal systemic absorption.</li>
+                    </ul>
+
+                    <h4 class="font-semibold mt-6" style="color: var(--text-primary);">Cough</h4>
+                    <p class="mt-2" style="color: var(--text-secondary);">A defense mechanism. Treatment should target the underlying cause.</p>
+                    <ul class="content-list mt-2">
+                        <li><strong>Antitussives:</strong> Inhibit cough reflex. (e.g., Codeine, Dextromethorphan).</li>
+                        <li><strong>Mucolytics:</strong> Reduce mucus viscosity. (e.g., N-acetylcysteine).</li>
+                        <li><strong>Expectorants:</strong> May increase mucus clearance. (e.g., Guaifenesin).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 
+          ==================================
+          GASTROINTESTINAL SYSTEM CONTENT
+          ==================================
+        -->
+        <section id="gastrointestinal" class="content-section space-y-6">
+            <h2 class="section-title">Gastrointestinal (GI) System</h2>
+
+            <!-- PUD & GERD Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Peptic Ulcer Disease (PUD) & GERD</h3>
+                    <p class="mt-2" style="color: var(--text-secondary);">
+                        <strong>PUD:</strong> A lesion in the mucosa of the stomach or duodenum caused by HCl and pepsin. Often linked to H. pylori or NSAID use.
+                        <br>
+                        <strong>GERD:</strong> Backflow of stomach acid into the esophagus due to loss of tone in the lower esophageal sphincter.
+                    </p>
+                    <div class="mt-4 grid md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold" style="color: var(--text-primary);">Aggravating Factors</h4>
+                            <ul class="content-list mt-2">
+                                <li>HCl & Pepsin</li>
+                                <li>Helicobacter pylori</li>
+                                <li>NSAIDs</li>
+                                <li>Stress, Smoking</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold" style="color: var(--text-primary);">Defensive Factors</h4>
+                            <ul class="content-list mt-2">
+                                <li>Mucus & Bicarbonate</li>
+                                <li>Prostaglandins (E2, I2)</li>
+                                <li>Mucosal Blood Flow</li>
+                                <li>Cell-cell tight junctions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GI Drugs Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Drugs for Acid-Peptic Disorders</h3>
+                    <div class="mt-2 space-y-4" style="color: var(--text-secondary);">
+                        <div class="drug-list-item">
+                            <strong>Proton Pump Inhibitors (PPIs):</strong>
+                            <span><strong>Omeprazole, Lansoprazole.</strong> Irreversibly inhibit the K+/H+ proton pump. Most potent acid reducers.</span>
+                        </div>
+                        <div class="drug-list-item">
+                            <strong>H2 Receptor Blockers:</strong>
+                            <span><strong>Ranitidine, Famotidine.</strong> Reversibly block H2 receptors on parietal cells, reducing acid secretion.</span>
+                        </div>
+                        <div class="drug-list-item">
+                            <strong>Antacids:</strong>
+                            <span><strong>CaCO3, Mg(OH)2.</strong> Weak bases that neutralize stomach acid. Symptomatic relief only.</span>
+                        </div>
+                        <div class="drug-list-item">
+                            <strong>Mucosal Protective Agents:</strong>
+                            <span><strong>Misoprostol.</strong> PGE1 analog, increases mucus. Contraindicated in pregnancy.</span>
+                        </div>
+                        <div class="drug-list-item">
+                            <strong>H. pylori Triple Therapy:</strong>
+                            <span>A PPI (e.g., Omeprazole) + Clarithromycin + Amoxicillin.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Emesis & IBD Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Emesis, IBD, Constipation & Diarrhea</h3>
+                    <h4 class="font-semibold mt-4" style="color: var(--text-primary);">Emesis (Vomiting)</h4>
+                    <p class="mt-2" style="color: var(--text-secondary);">Controlled by the Vomiting Center (VC) and Chemoreceptor Trigger Zone (CTZ). Key receptors: D2, 5HT3, H1, M1.</p>
+                    <ul class="content-list mt-2">
+                        <li><strong>Ondansetron:</strong> 5-HT3 antagonist. Used for chemotherapy-induced vomiting.</li>
+                        <li><strong>Scopolamine:</strong> M1 antagonist. Used for motion sickness.</li>
+                        <li><strong>Diphenhydramine:</strong> H1 antagonist. Used for motion sickness.</li>
+                        <li><strong>Domperidone:</strong> D2 antagonist.</li>
+                    </ul>
+
+                    <h4 class="font-semibold mt-6" style="color: var(--text-primary);">Inflammatory Bowel Disease (IBD)</h4>
+                    <ul class="content-list mt-2">
+                        <li><strong>Ulcerative Colitis:</strong> Diffuse mucosal inflammation limited to the colon.</li>
+                        <li><strong>Crohn's Disease:</strong> Patchy, transmural inflammation; can affect any part of GI tract.</li>
+                        <li><strong>Treatment:</strong> Mesalamine (5-ASA) is a common treatment.</li>
+                    </ul>
+                    
+                    <h4 class="font-semibold mt-6" style="color: var(--text-primary);">Constipation & Diarrhea</h4>
+                    <ul class="content-list mt-2">
+                        <li><strong>Constipation (Laxatives):</strong> Psyllium (Bulk), Bisacodyl (Stimulant), Docusate (Stool softener).</li>
+                        <li><strong>Diarrhea (Antidiarrheals):</strong> Loperamide (Anti-motility), Oral Rehydration Salt (ORS) to treat fluid depletion.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 
+          ==================================
+          INFECTIOUS DISEASES CONTENT
+          ==================================
+        -->
+        <section id="infectious" class="content-section space-y-6">
+            <h2 class="section-title">Infectious Diseases & Anti-Infectives</h2>
+
+            <!-- Bacterial Infection Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Bacterial Infections</h3>
+                    <p class="mt-2" style="color: var(--text-secondary);">
+                        <strong>Bacteriostatic:</strong> Inhibit bacterial growth (e.g., Tetracyclines).
+                        <br>
+                        <strong>Bactericidal:</strong> Directly kill bacteria (e.g., Penicillins).
+                    </p>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="min-w-full" style="color: var(--text-secondary);">
+                            <thead style="background-color: var(--bg-accent);">
+                                <tr>
+                                    <th class="p-3 text-left font-semibold" style="color: var(--text-primary);">Mechanism of Action</th>
+                                    <th class="p-3 text-left font-semibold" style="color: var(--text-primary);">Drug Class / Examples</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="border-bottom: 1px solid var(--border-primary);">
+                                    <td class="p-3">Inhibition of Cell Wall Synthesis</td>
+                                    <td class="p-3"><strong>Penicillins, Cephalosporins, Vancomycin</strong></td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid var(--border-primary);">
+                                    <td class="p-3">Inhibition of Protein Synthesis</td>
+                                    <td class="p-3"><strong>Aminoglycosides, Macrolides, Tetracyclines</strong></td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid var(--border-primary);">
+                                    <td class="p-3">Inhibition of Nucleic Acid Synthesis</td>
+                                    <td class="p-3"><strong>Fluoroquinolones (Ciprofloxacin), Rifampin</strong></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3">Inhibition of Folic Acid Synthesis</td>
+                                    <td class="p-3"><strong>Sulfonamides, Trimethoprim</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Resistance Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Bacterial Resistance</h3>
+                    <p class="mt-2" style="color: var(--text-secondary);">
+                        Occurs when the concentration of an antibiotic needed to kill bacteria is higher than what can be safely achieved in plasma.
+                    </prop>
+                    <h4 class="font-semibold mt-4" style="color: var(--text-primary);">Mechanisms of Resistance</h4>
+                    <ul class="content-list mt-2">
+                        <li><strong>Enzyme Inactivation:</strong> β-lactamases produced by bacteria cleave the β-lactam ring of penicillins.</li>
+                        <li><strong>Altered Receptor:</strong> The drug's target site (e.g., PBPs) is changed.</li>
+                        <li><strong>Altered Metabolic Pathway:</strong> Bacteria find a new way to create essential compounds.</li>
+                        <li><strong>Reduced Permeability / Active Efflux:</strong> Bacteria pump the drug out.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Viral & Fungal Card -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="card-title">Antiviral & Antifungal Agents</h3>
+                    
+                    <h4 class="font-semibold mt-4" style="color: var(--text-primary);">Antiviral Agents</h4>
+                    <p class="mt-2" style="color: var(--text-secondary);">Difficult to develop as viruses use host cell machinery. Many are antimetabolites (prodrugs).</p>
+                    <ul class="content-list mt-2">
+                        <li><strong>Antiherpetics:</strong> Acyclovir.</li>
+                        <li><strong>Anti-HIV (RTIs):</strong> Zidovudine (Reverse Transcriptase Inhibitor).</li>
+                        <li><strong>Anti-HIV (PIs):</strong> Ritonavir (Protease Inhibitor).</li>
+                    </ul>
+
+                    <h4 class="font-semibold mt-6" style="color: var(--text-primary);">Antifungal Agents</h4>
+                    <p class="mt-2" style="color: var(--text-secondary);">Fungi are complex eukaryotes. Drugs often target ergosterol in the fungal cell membrane.</p>
+                    <ul class="content-list mt-2">
+                        <li><strong>Polyenes:</strong> Amphotericin B. Binds to ergosterol to form "pores".</li>
+                        <li><strong>Azoles:</strong> Ketoconazole. Interferes with ergosterol synthesis.</li>
+                        <li><strong>Others:</strong> Terbinafine. Inhibits squalene epoxidase to decrease ergosterol.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 
+      ==================================================================
+      INTERACTIVE QUIZ MODAL
+      ==================================================================
+    -->
+    <div id="quiz-modal" class="quiz-modal hidden">
+        <div class="quiz-modal-content">
+
+            <!-- 
+              =========================
+              Quiz Header
+              =========================
+            -->
+            <header class="quiz-header flex justify-between items-center">
+                <h2 id="quiz-title" class="quiz-header-title">Quiz Time!</h2>
+                <div class="flex items-center gap-4">
+                    <!-- Sound Toggle -->
+                    <button id="quiz-sound-toggle" class="quiz-button quiz-button-secondary p-2 text-sm">
+                        Sound: ON
+                    </button>
+                    <!-- Close Button -->
+                    <button id="quiz-close-btn" class="quiz-button-secondary rounded-full w-8 h-8 flex items-center justify-center font-bold">
+                        X
+                    </button>
+                </div>
+            </header>
+
+            <!-- 
+              =========================
+              Quiz Body (contains all views)
+              =========================
+            -->
+            <div class="quiz-body">
+
+                <!-- 
+                  --- View 1: Quiz Settings ---
+                -->
+                <div id="quiz-settings-view">
+                    <div class="quiz-setting">
+                        <label for="quiz-num-questions">Number of Questions:</label>
+                        <select id="quiz-num-questions" class="quiz-select">
+                            <option value="10" selected>10 Questions</option>
+                            <option value="25">25 Questions</option>
+                            <option value="50">50 Questions</option>
+                            <option value="75">75 Questions</option>
+                            <option value="99">99 (Full Bank)</option>
+                        </select>
+                    </div>
+                    <div class="quiz-setting">
+                        <label for="quiz-timer">Timer (per question):</label>
+                        <select id="quiz-timer" class="quiz-select">
+                            <option value="0">No Timer</option>
+                            <option value="30" selected>30 Seconds</option>
+                            <option value="60">60 Seconds</option>
+                        </select>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button id="quiz-start-btn" class="quiz-button text-lg">Start Quiz</button>
+                    </div>
+                </div>
+
+                <!-- 
+                  --- View 2: Quiz Gameplay ---
+                -->
+                <div id="quiz-gameplay-view" class="hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="font-bold" style="color: var(--text-primary);">
+                            Question <span id="quiz-current-q">1</span> of <span id="quiz-total-q">10</span>
+                        </div>
+                        <div class="font-bold" style="color: var(--text-primary);">
+                            Score: <span id="quiz-score">0</span>
+                        </div>
+                    </div>
+                    <!-- Timer Bar -->
+                    <div id="quiz-timer-container" class="quiz-timer-bar-container">
+                        <div id="quiz-timer-bar" class="quiz-timer-bar"></div>
+                    </div>
+                    
+                    <div id="quiz-question-text" class="quiz-question-text">
+                        Loading question...
+                    </div>
+                    
+                    <!-- NEW: Answer Animation Container -->
+                    <div id="answer-animation-container"></div>
+                    
+                    <div id="quiz-answer-options" class="quiz-answer-options">
+                        <!-- Answer buttons generated by JS -->
+                    </div>
+                    
+                    <div id="quiz-feedback" class="quiz-feedback hidden">
+                        <!-- Feedback generated by JS -->
+                    </div>
+                </div>
+
+                <!-- 
+                  --- View 3: Quiz Results ---
+                -->
+                <div id="quiz-results-view" class="hidden">
+                    <!-- NEW: Celebration Animation Container -->
+                    <div id="celebration-animation-container"></div>
+                
+                    <div id="quiz-results-celebration" class="quiz-results-celebration">🎉</div>
+                    <h3 class="quiz-results-score">
+                        You scored <span id="quiz-final-score">0</span> out of <span id="quiz-final-total">0</span>!
+                    </h3>
+                    <p id="quiz-results-summary" class="quiz-results-summary">
+                        Great job!
+                    </p>
+                    <div class="flex justify-center gap-4">
+                        <button id="quiz-review-btn" class="quiz-button quiz-button-secondary">Review Answers</button>
+                        <button id="quiz-restart-btn" class="quiz-button">Play Again</button>
+                    </div>
+                </div>
+                
+                <!-- 
+                  --- View 4: Quiz Review ---
+                -->
+                <div id="quiz-review-view" class="hidden">
+                    <div id="quiz-review-items" class="space-y-4">
+                        <!-- Review items generated by JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 
+              =========================
+              Quiz Footer
+              =========================
+            -->
+            <footer class="quiz-footer">
+                <!-- Gameplay Footer -->
+                <div id="quiz-gameplay-footer" class="flex justify-between items-center hidden">
+                    <button id="quiz-end-btn" class="quiz-button quiz-button-secondary">End Quiz</button>
+                    <button id="quiz-next-btn" class="quiz-button">Skip</button>
+                </div>
+                <!-- Review Footer -->
+                <div id="quiz-review-footer" class="text-center hidden">
+                    <button id="quiz-back-to-results-btn" class="quiz-button">Back to Results</button>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+
+    <!-- 
+      ==================================================================
+      JAVASCRIPT LOGIC
+      ==================================================================
+    -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Quiz Question Database ---
+            // Sourced from the provided lecture slides
+            const allQuizQuestions = [
+                // Respiratory (34 questions)
+                {
+                    topic: "respiratory",
+                    question: "Which of these is a short-acting β2-adrenoceptor agonist used for quick relief in asthma?",
+                    options: ["Salmeterol", "Salbutamol", "Ipratropium", "Theophylline"],
+                    correct: 1,
+                    rationale: "Salbutamol is a short-acting agonist (SABA) used for quick relief, while Salmeterol is a long-acting one (LABA)."
+                },
+                {
+                    topic: "respiratory",
+                    question: "What is the primary mechanism of action for Corticosteroids like Fluticasone in asthma treatment?",
+                    options: ["Directly relax bronchial smooth muscle", "Block histamine receptors", "Depress the inflammatory response", "Inhibit phosphodiesterase"],
+                    correct: 2,
+                    rationale: "Corticosteroids (e.g., Fluticasone, Beclomethasone) are anti-inflammatory agents that depress the inflammatory response in the bronchial mucosa."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Ipratropium bromide is an anticholinergic drug that causes bronchodilation by blocking which receptors?",
+                    options: ["β2 receptors", "H1 receptors", "Muscarinic (M3) receptors", "LTD4 receptors"],
+                    correct: 2,
+                    rationale: "Anticholinergics like Ipratropium block muscarinic (M3) receptors, leading to smooth muscle relaxation."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which drug class, including Montelukast, works by antagonizing LTD4 receptors?",
+                    options: ["Xanthines", "Corticosteroids", "Antihistamines", "Antileukotrienes"],
+                    correct: 3,
+                    rationale: "Antileukotrienes, like Montelukast, are antagonists at LTD4 receptors, preventing bronchoconstriction and inflammation."
+                },
+                {
+                    topic: "respiratory",
+                    question: "What is a key difference between Asthma and COPD?",
+                    options: ["Asthma involves inflammation, COPD does not", "COPD airflow obstruction is irreversible", "COPD is caused by allergens, Asthma is not", "Asthma only affects the alveoli"],
+                    correct: 1,
+                    rationale: "While both involve inflammation, the characteristic irreversible airflow obstruction of COPD is a key difference from the (usually) reversible obstruction in asthma."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which of these is a 2nd generation, non-drowsy antihistamine used for allergic rhinitis?",
+                    options: ["Diphenhydramine", "Loratadine", "Ephedrine", "Codeine"],
+                    correct: 1,
+                    rationale: "Loratadine (Claritin) and Cetirizine are 2nd-gen non-drowsy antihistamines. Diphenhydramine is 1st-gen and causes sedation."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Zileuton, an antileukotriene, works by inhibiting which enzyme?",
+                    options: ["Phospholipase", "Cyclooxygenase (COX)", "Lipoxygenase (LOX)", "LTD4 Receptor"],
+                    correct: 2,
+                    rationale: "Zileuton is a selective inhibitor of lipoxygenases (LOX), which reduces the formation of all leukotrienes."
+                },
+                {
+                    topic: "respiratory",
+                    question: "What is the primary pathophysiology of emphysema, a component of COPD?",
+                    options: ["Inflammation and mucus hypersecretion", "Destruction of alveolar walls", "Bronchial smooth muscle contraction", "Viral infection of the upper airways"],
+                    correct: 1,
+                    rationale: "COPD consists of chronic bronchitis (inflammation/mucus) and emphysema, which involves the destruction of alveolar walls."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which drug class, including Ephedrine, works by vasoconstriction of nasal blood vessels for allergic rhinitis?",
+                    options: ["Antihistamines", "Intranasal Corticosteroids", "Decongestants", "Antitussives"],
+                    correct: 2,
+                    rationale: "Decongestants (Sympathomimetics) like Ephedrine cause vasoconstriction in the nasal mucosa, reducing edema and secretions."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Dextromethorphan is a synthetic antitussive that has no analgesic effects and works by:",
+                    options: ["Reducing mucus viscosity", "Reducing receptor activation in the throat", "Reducing the sensitivity of the 'cough center'", "Blocking H1 receptors"],
+                    correct: 2,
+                    rationale: "Dextromethorphan (a synthetic morphine derivative) acts centrally to reduce the sensitivity of the cough center."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which of the following is NOT a primary clinical feature of asthma?",
+                    options: ["Wheezing", "Cough", "Chest tightness", "High fever"],
+                    correct: 3,
+                    rationale: "High fever is not a primary symptom of asthma itself, but may be present if a viral infection is the trigger."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Theophylline is a bronchodilator from which drug class?",
+                    options: ["β2-Agonist", "Anticholinergic", "Xanthine", "Corticosteroid"],
+                    correct: 2,
+                    rationale: "Theophylline is a Xanthine derivative. It inhibits phosphodiesterase to increase cAMP."
+                },
+                {
+                    topic: "respiratory",
+                    question: "What is a major side effect of 1st generation antihistamines like Diphenhydramine?",
+                    options: ["Sedation", "Hypertension", "Rebound congestion", "Cough"],
+                    correct: 0,
+                    rationale: "First-generation antihistamines are well-known for crossing the blood-brain barrier and causing sedation."
+                },
+                {
+                    topic: "respiratory",
+                    question: "What is a potential adverse effect of using nasal decongestants like Ephedrine long-term?",
+                    options: ["Sedation", "Cushing's syndrome", "Rebound nasal congestion", "Hearing loss"],
+                    correct: 2,
+                    rationale: "Long-term use of nasal decongestants can lead to rebound congestion upon withdrawal."
+                },
+                {
+                    topic: "respiratory",
+                    question: "N-acetylcysteine is a mucolytic that works by:",
+                    options: ["Breaking down respiratory mucus", "Stimulating M3 receptors", "Inhibiting the cough reflex", "Blocking histamine"],
+                    correct: 0,
+                    rationale: "N-acetylcysteine helps to break down (lyse) respiratory mucus, making it less viscous and easier to clear."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which type of medication is considered first-choice for any degree of persistent asthma?",
+                    options: ["Short-acting β2-agonists (SABAs)", "Inhaled corticosteroids (ICS)", "Long-acting β2-agonists (LABAs)", "Antileukotrienes"],
+                    correct: 1,
+                    rationale: "Inhaled corticosteroids (ICS) are the drugs of first choice for persistent asthma due to their anti-inflammatory action."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Guaifenesin is classified as a(n):",
+                    options: ["Antitussive", "Decongestant", "Antihistamine", "Expectorant"],
+                    correct: 3,
+                    rationale: "Guaifenesin is an expectorant, which may help enhance clearance of mucus."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which of these medications can trigger asthma in some patients?",
+                    options: ["Salbutamol", "Aspirin (ASA)", "Loratadine", "Omeprazole"],
+                    correct: 1,
+                    rationale: "Aspirin (ASA) and other NSAIDs can trigger asthma episodes in susceptible individuals."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Asthma pathophysiology involves the release of histamine and cytokines from which cell type?",
+                    options: ["Mast cells", "Parietal cells", "Eosinophils", "Neutrophils"],
+                    correct: 0,
+                    rationale: "Mast cell degranulation is a key event, releasing mediators like histamine, enzymes, and cytokines (e.g., TNF-α)."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which drug is a long-acting β2-agonist (LABA)?",
+                    options: ["Salbutamol", "Ipratropium", "Salmeterol", "Beclomethasone"],
+                    correct: 2,
+                    rationale: "Salmeterol is a long-acting β2-agonist (LABA), while Salbutamol is short-acting (SABA)."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which of these is NOT listed as a common trigger for asthma?",
+                    options: ["Cold air", "Aspirin", "Fatty foods", "Perfume"],
+                    correct: 2,
+                    rationale: "Fatty foods are listed as a precipitant for GERD, not a primary trigger for asthma."
+                },
+                {
+                    topic: "respiratory",
+                    question: "In addition to histamine, mast cell degranulation in asthma releases inflammatory cytokines such as:",
+                    options: ["TNF-α", "Interleukin-10", "Guaifenesin", "PABA"],
+                    correct: 0,
+                    rationale: "Mast cell degranulation releases mediators including histamine, proteolytic enzymes, and inflammatory cytokines like TNF-α."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which component of COPD involves the destruction of alveolar walls?",
+                    options: ["Chronic bronchitis", "Bronchiolitis", "Emphysema", "Asthma"],
+                    correct: 2,
+                    rationale: "Emphysema, a component of COPD, involves the destruction of alveolar walls. Chronic bronchitis involves inflammation and mucus."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which drug is useful for asthmatic patients who are unable to tolerate adrenergic agonists?",
+                    options: ["Theophylline", "Ipratropium bromide", "Salmeterol", "Fluticasone"],
+                    correct: 1,
+                    rationale: "Ipratropium (an anticholinergic) is noted as useful in patients who cannot tolerate adrenergic agonists."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Theophylline, a Xanthine, increases cAMP levels by inhibiting which enzyme?",
+                    options: ["Phospholipase", "Lipoxygenase (LOX)", "Phosphodiesterase", "DNA Gyrase"],
+                    correct: 2,
+                    rationale: "Theophylline inhibits phosphodiesterase, the enzyme that breaks down cAMP, thus increasing cAMP levels and causing bronchodilation."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which is NOT a listed mechanism of action for corticosteroids in asthma?",
+                    options: ["Reduced mucosal oedema", "Directly stimulates β2-receptors", "Adrenoceptor up-regulation", "Reduced eosinophil and mast-cell infiltration"],
+                    correct: 1,
+                    rationale: "Corticosteroids are anti-inflammatory. They do not directly stimulate β2-receptors, though they may up-regulate them."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Long-term treatment with which drug class is NOT recommended for COPD?",
+                    options: ["Anticholinergics", "Long-acting β2-agonists", "Corticosteroids", "Theophylline"],
+                    correct: 2,
+                    rationale: "The slides state that Corticosteroids are 'Not recommended for long-term treatment of COPD.'"
+                },
+                {
+                    topic: "respiratory",
+                    question: "Montelukast and Zafirlukast are antagonists at which specific leukotriene receptor?",
+                    options: ["LTD4", "LTB4", "LTC4", "LOX"],
+                    correct: 0,
+                    rationale: "Montelukast and Zafirlukast are antagonists at LTD4 receptors."
+                },
+                {
+                    topic: "respiratory",
+                    question: "What is the pathophysiology of allergic rhinitis?",
+                    options: ["Destruction of alveolar walls", "Allergen interacts with mast cells coated with IgE", "Loss of tone in the lower esophageal sphincter", "Bacterial infection of the mucosa"],
+                    correct: 1,
+                    rationale: "In allergic rhinitis, an allergen interacts with mast cells coated with IgE, which were generated from a previous exposure."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Fexofenadine, Loratadine, and Cetirizine are all examples of:",
+                    options: ["First-generation antihistamines", "Second-generation antihistamines", "Decongestants", "Intranasal corticosteroids"],
+                    correct: 1,
+                    rationale: "These are all common second-generation (non-drowsy) antihistamines."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which antitussive is a synthetic derivative of morphine but has no analgesic effects at antitussive doses?",
+                    options: ["Codeine", "Menthol", "Guaifenesin", "Dextromethorphan"],
+                    correct: 3,
+                    rationale: "Dextromethorphan is a synthetic morphine derivative that acts as an antitussive without analgesic properties at standard doses."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which abbreviation stands for 'Chronic Obstructive Pulmonary Disease'?",
+                    options: ["CAMP", "COPD", "ICS", "LTs"],
+                    correct: 1,
+                    rationale: "COPD stands for Chronic Obstructive Pulmonary Disease."
+                },
+                {
+                    topic: "respiratory",
+                    question: "Which of these is NOT listed as a clinical feature of COPD?",
+                    options: ["Cough (with sputum)", "Breathlessness", "Fatigue", "Wheezing"],
+                    correct: 3,
+                    rationale: "Wheezing is listed as a primary clinical feature of asthma, but not specifically for COPD (which lists cough, mucus, chest tightness, breathlessness, etc.)."
+                },
+                {
+                    topic: "respiratory",
+                    question: "What is the primary risk of using oral corticosteroids (like Prednisolone) long-term for asthma?",
+                    options: ["Rebound congestion", "Cushing's syndrome", "Addiction", "Nasal irritation"],
+                    correct: 1,
+                    rationale: "Chronic maintenance with oral corticosteroids is reserved for severe cases due to potential serious adverse effects, such as Cushing's syndrome."
+                },
+                
+                // Gastrointestinal (35 questions)
+                {
+                    topic: "gastrointestinal",
+                    question: "What is the mechanism of action for Proton Pump Inhibitors (PPIs) like Omeprazole?",
+                    options: ["Neutralize existing stomach acid", "Block H2 histamine receptors", "Irreversibly inhibit the K+/H+ proton pump", "Form a protective layer over ulcers"],
+                    correct: 2,
+                    rationale: "PPIs (e.g., Omeprazole) are the most potent acid reducers because they irreversibly inhibit the final step in acid secretion: the K+/H+ ATPase (proton pump)."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "A standard 'Triple Therapy' for H. pylori infection includes a PPI and which two antibiotics?",
+                    options: ["Metronidazole and Tetracycline", "Amoxicillin and Clarithromycin", "Ciprofloxacin and Rifampin", "Vancomycin and Gentamicin"],
+                    correct: 1,
+                    rationale: "Standard triple therapy is a PPI (like Omeprazole) + Clarithromycin + Amoxicillin."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which drug is a PGE1 analog that increases mucus secretion but is contraindicated in pregnancy?",
+                    options: ["Misoprostol", "Loperamide", "Ondansetron", "Ranitidine"],
+                    correct: 0,
+                    rationale: "Misoprostol is a prostaglandin analog that protects the mucosa. It is contraindicated in pregnancy because it can stimulate uterine contractions."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Ondansetron is a highly effective anti-emetic (anti-vomiting) drug that works by blocking which receptors?",
+                    options: ["Dopamine D2 receptors", "Muscarinic M1 receptors", "Histamine H1 receptors", "Serotonin 5-HT3 receptors"],
+                    correct: 3,
+                    rationale: "Ondansetron is a 5-HT3 receptor antagonist, widely used for chemotherapy-induced nausea and vomiting."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Loperamide (Imodium) is an anti-diarrheal agent that works by:",
+                    options: ["Absorbing water in the gut", "Stimulating opioid receptors in the bowel", "Killing bacteria", "Neutralizing toxins"],
+                    correct: 1,
+                    rationale: "Loperamide is an anti-motility agent. It reduces peristalsis (gut movement) by stimulating opioid receptors in the bowel."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which laxative type includes Psyllium and works by causing water retention and intestinal distension?",
+                    options: ["Stimulant laxatives", "Osmotic laxatives", "Bulk laxatives", "Stool softeners"],
+                    correct: 2,
+                    rationale: "Bulk laxatives, like Psyllium, add bulk to the stool and cause water retention, which increases peristaltic activity."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which of these is NOT considered a *defensive* factor for the stomach lining?",
+                    options: ["Prostaglandins", "Mucus", "Bicarbonate", "Helicobacter pylori"],
+                    correct: 3,
+                    rationale: "H. pylori is a primary *aggravating* factor that damages the mucosal barrier. The others are all defensive factors."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "A key difference between a Gastric Ulcer and Duodenal Ulcer is:",
+                    options: ["Gastric ulcers are caused by H. pylori, duodenal are not", "Duodenal ulcer pain is often relieved by food, while gastric ulcer pain is aggravated", "Only gastric ulcers can bleed", "Duodenal ulcers are more common in older adults (45-55)"],
+                    correct: 1,
+                    rationale: "The slides indicate food may relieve duodenal ulcer pain (2-5 hrs after meal), whereas food aggravates gastric ulcer pain (1-2 hrs after meal)."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which antacid component is known for causing constipation?",
+                    options: ["Magnesium hydroxide", "Calcium carbonate", "Sodium bicarbonate", "Aluminum hydroxide"],
+                    correct: 3,
+                    rationale: "Aluminum hydroxide tends to cause constipation, whereas magnesium hydroxide tends to cause diarrhea."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which antacid component is known for causing diarrhea?",
+                    options: ["Magnesium hydroxide", "Aluminum hydroxide", "Calcium carbonate", "Sodium bicarbonate"],
+                    correct: 0,
+                    rationale: "Magnesium hydroxide tends to produce diarrhea, whereas aluminum hydroxide tends to cause constipation."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Scopolamine is an anti-emetic used for motion sickness. It works by blocking which receptors?",
+                    options: ["Dopamine D2", "Serotonin 5-HT3", "Histamine H1", "Muscarinic M1"],
+                    correct: 3,
+                    rationale: "Scopolamine is a Muscarinic M1 receptor antagonist, effective for motion sickness."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "A key feature of Ulcerative Colitis, differentiating it from Crohn's Disease, is that it:",
+                    options: ["Is a diffuse mucosal inflammation limited to the colon", "Is a patchy, transmural inflammation", "Can affect any part of the GI tract", "Is often treated with surgery"],
+                    correct: 0,
+                    rationale: "Ulcerative Colitis is a diffuse mucosal inflammation limited to the colon. Crohn's disease is patchy and can affect any part of the GI tract."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Ranitidine and Famotidine belong to which drug class?",
+                    options: ["Proton Pump Inhibitors (PPIs)", "Antacids", "Histamine (H2) Receptor Blockers", "Mucosal Protective Agents"],
+                    correct: 2,
+                    rationale: "Ranitidine and Famotidine are H2 receptor blockers, which competitively block histamine from binding to H2 receptors on parietal cells."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which drug is a potent stimulant of the colon that acts directly on nerve fibers in the mucosa?",
+                    options: ["Psyllium", "Docusate", "Bisacodyl", "Loperamide"],
+                    correct: 2,
+                    rationale: "Bisacodyl is a stimulant laxative that acts directly on nerve fibers in the colonic mucosa."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Docusate is what type of laxative?",
+                    options: ["Stimulant", "Bulk", "Osmotic", "Stool softener (emollient)"],
+                    correct: 3,
+                    rationale: "Docusate is a stool softener (emollient) that acts as a surface agent to soften feces and ease passage."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "The Vomiting Center (VC) in the medulla has which of these receptors?",
+                    options: ["H1, M1, 5HT3", "D2 only", "H1 and D2", "M1 only"],
+                    correct: 0,
+                    rationale: "The Vomiting Center (VC) has Histamine (H1), Muscarinic (M1), and Serotonin (5HT3) receptors."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "The Chemoreceptor Trigger Zone (CTZ) has which key receptors?",
+                    options: ["H1 and M1", "D2 and 5HT3", "D2 only", "5HT3 only"],
+                    correct: 1,
+                    rationale: "The Chemoreceptor Trigger Zone (CTZ) has Dopamine (D2) and Serotonin (5HT3) receptors."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "What is the primary role of Prostaglandins E2 and I2 in the stomach?",
+                    options: ["Increase acid secretion", "Exert a cytoprotective action", "Stimulate parietal cells", "Help H. pylori to invade"],
+                    correct: 1,
+                    rationale: "Prostaglandins E2 and I2 exert a cytoprotective action, partly by increasing mucosal blood flow."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which IBD is characterized by 'patchy transmural inflammation'?",
+                    options: ["Ulcerative Colitis", "Crohn's Disease", "GERD", "PUD"],
+                    correct: 1,
+                    rationale: "Crohn's Disease is patchy and transmural (affects the full thickness of the wall), whereas Ulcerative Colitis is diffuse and limited to the mucosa."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "What does 'ORS' stand for in the treatment of diarrhea?",
+                    options: ["Oral Relief Solution", "Opioid Receptor Stimulator", "Oral Rehydration Salt", "Osmotic Regulation System"],
+                    correct: 2,
+                    rationale: "ORS stands for Oral Rehydration Salt, which is crucial for treating fluid and electrolyte depletion in diarrhea."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which prostaglandins are synthesized by the gastric mucosa and exert a cytoprotective action?",
+                    options: ["PGA1 and PGB1", "LTD4 and LTC4", "E2 and I2", "D2 and 5HT3"],
+                    correct: 2,
+                    rationale: "Prostaglandins E2 and I2 are synthesized by the gastric mucosa and exert a cytoprotective action by increasing mucosal blood flow."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which of these is NOT listed as a factor that increases HCl secretion?",
+                    options: ["Anxiety", "Burn", "Obesity", "Stressful condition"],
+                    correct: 2,
+                    rationale: "Anxiety, Burn, and Stressful conditions are listed as factors increasing HCl secretion. Obesity is listed as a precipitant for GERD."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "A patient reports epigastric pain 1-2 hours after eating, and food aggravates it. This is more characteristic of:",
+                    options: ["A Duodenal Ulcer", "A Gastric Ulcer", "GERD", "Crohn's Disease"],
+                    correct: 1,
+                    rationale: "A Gastric Ulcer is associated with pain 1-2 hours after a meal, and food aggravates the pain."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "A patient reports epigastric pain 2-5 hours after eating, and food may relieve it. This is more characteristic of:",
+                    options: ["A Duodenal Ulcer", "A Gastric Ulcer", "Ulcerative Colitis", "Emesis"],
+                    correct: 0,
+                    rationale: "A Duodenal Ulcer is associated with pain 2-5 hours after a meal, and food may relieve the pain."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Heartburn, a key feature of GERD, can often be mistaken for:",
+                    options: ["Myocardial Infarction", "Pneumonia", "Migraine", "Appendicitis"],
+                    correct: 0,
+                    rationale: "The slides note that Myocardial Infarction (heart attack) is often mistaken for the heartburn associated with GERD."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Quadruple therapy for H. pylori includes a PPI, two antibiotics, and what fourth agent?",
+                    options: ["Bismuth chelate", "An H2 blocker", "Misoprostol", "Loperamide"],
+                    correct: 0,
+                    rationale: "Quadruple therapy is listed as an Omeprazole (PPI), two antibiotics, and bismuth chelate."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "What is a major contraindication for Antacids?",
+                    options: ["Pregnancy", "Renal impairment", "Liver disease", "Penicillin allergy"],
+                    correct: 1,
+                    rationale: "Antacids are contraindicated in patients with renal impairment."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "H2-receptor antagonists like Ranitidine have what kind of binding to the H2 receptor?",
+                    options: ["Irreversible", "Competitively reversible", "Non-competitive", "Covalent"],
+                    correct: 1,
+                    rationale: "H2 blockers work by 'competitively reversible blocking' the binding of histamine to H2 receptors."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Prochlorperazine and Promethazine are anti-emetics that act by blocking which receptors?",
+                    options: ["Histamine H1", "Muscarinic M1", "Serotonin 5HT3", "Dopamine receptors"],
+                    correct: 3,
+                    rationale: "Phenothiazines (prochlorperazine, promethazine) act by blocking dopamine receptors."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which IBD is associated with 'Bloody diarrhea, colic, and tenesmus'?",
+                    options: ["Crohn's Disease", "Ulcerative Colitis", "PUD", "GERD"],
+                    correct: 1,
+                    rationale: "These are the characteristic symptoms listed for Ulcerative Colitis."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which IBD is associated with 'Abdominal pain, diarrhea, weight loss, and intestinal obstruction'?",
+                    options: ["Crohn's Disease", "Ulcerative Colitis", "PUD", "GERD"],
+                    correct: 0,
+                    rationale: "These are the characteristic symptoms listed for Crohn's Disease."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which laxative is a nonabsorbable salt that holds water in the intestine by osmosis?",
+                    options: ["Bisacodyl", "Docusate", "Magnesium citrate", "Mineral oil"],
+                    correct: 2,
+                    rationale: "Magnesium citrate and magnesium hydroxide are osmotic laxatives, which are nonabsorbable salts that hold water via osmosis."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which laxative is a lubricant that facilitates the passage of hard stools?",
+                    options: ["Psyllium", "Mineral oil", "Bisacodyl", "Magnesium hydroxide"],
+                    correct: 1,
+                    rationale: "Mineral oil (liquid paraffin) and glycerin suppositories are classified as lubricant laxatives."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "What is the primary cause of diarrhea in children?",
+                    options: ["Toxins", "Rotavirus", "Micro-organisms", "Antibiotics"],
+                    correct: 1,
+                    rationale: "The etiology of diarrhea lists 'Rotavirus (mainly in children)'."
+                },
+                {
+                    topic: "gastrointestinal",
+                    question: "Which abbreviation stands for the 'chemoreceptor trigger zone'?",
+                    options: ["VC", "CTZ", "PUD", "IBD"],
+                    correct: 1,
+                    rationale: "CTZ stands for chemoreceptor trigger zone, a key area involved in emesis."
+                },
+
+                // Infectious Diseases (30 questions)
+                {
+                    topic: "infectious",
+                    question: "Penicillins and Cephalosporins are bactericidal antibiotics that work by:",
+                    options: ["Inhibiting protein synthesis", "Inhibiting cell wall synthesis", "Inhibiting nucleic acid synthesis", "Inhibiting folic acid synthesis"],
+                    correct: 1,
+                    rationale: "Penicillins and Cephalosporins are β-lactam antibiotics that inhibit the synthesis of the peptidoglycan cell wall."
+                },
+                {
+                    topic: "infectious",
+                    question: "What is the primary mechanism of action for Macrolides and Tetracyclines?",
+                    options: ["Inhibiting protein synthesis", "Inhibiting cell wall synthesis", "Inhibiting nucleic acid synthesis", "Inhibiting folic acid synthesis"],
+                    correct: 0,
+                    rationale: "Macrolides, Tetracyclines, and Aminoglycosides all work by inhibiting bacterial protein synthesis at the ribosome."
+                },
+                {
+                    topic: "infectious",
+                    question: "Fluoroquinolones (like Ciprofloxacin) inhibit which bacterial enzymes?",
+                    options: ["β-lactamase", "Reverse Transcriptase", "DNA gyrase and Topoisomerase IV", "14-α-demethylase"],
+                    correct: 2,
+                    rationale: "Fluoroquinolones interfere with DNA synthesis by inhibiting topoisomerase II (DNA gyrase) and topoisomerase IV."
+                },
+                {
+                    topic: "infectious",
+                    question: "Which mechanism allows bacteria to become resistant to Penicillin?",
+                    options: ["Pumping the drug out of the cell", "Producing β-lactamase enzymes", "Altering their DNA gyrase", "Using a different metabolic pathway for folic acid"],
+                    correct: 1,
+                    rationale: "A common resistance mechanism is the production of β-lactamase enzymes, which break the β-lactam ring of penicillin, inactivating the drug."
+                },
+                {
+                    topic: "infectious",
+                    question: "Azole antifungal drugs, like Ketoconazole, work by interfering with the synthesis of what compound?",
+                    options: ["Peptidoglycan", "Ergosterol", "Chitin", "DNA"],
+                    correct: 1,
+                    rationale: "Azoles (Ketoconazole) and Polyenes (Amphotericin B) both target ergosterol, a key component of the fungal cell membrane."
+                },
+                {
+                    topic: "infectious",
+                    question: "Zidovudine (AZT) is an anti-HIV drug that belongs to which class?",
+                    options: ["Protease Inhibitors (PI)", "Reverse Transcriptase Inhibitors (RTI)", "Neuraminidase Inhibitors", "Antiherpetics"],
+                    correct: 1,
+                    rationale: "Zidovudine is a Reverse Transcriptase Inhibitor (RTI), a key class of drugs used to treat HIV."
+                },
+                {
+                    topic: "infectious",
+                    question: "Amphotericin B is a potent antifungal that forms 'pores' in the fungal membrane by binding to:",
+                    options: ["Ergosterol", "Peptidoglycan", "Chitin", "14-α-demethylase"],
+                    correct: 0,
+                    rationale: "Amphotericin B (a polyene) binds with ergosterol in the fungal membrane to form pores, disrupting its permeability."
+                },
+                {
+                    topic: "infectious",
+                    question: "The antiviral drug Acyclovir is primarily used to treat which type of viral infection?",
+                    options: ["Influenza", "HIV", "Herpes", "Hepatitis C"],
+                    correct: 2,
+                    rationale: "Acyclovir is an antiherpetic agent, used for treating herpes virus infections."
+                },
+                {
+                    topic: "infectious",
+                    question: "Ritonavir is an anti-HIV drug that belongs to which class?",
+                    options: ["Reverse Transcriptase Inhibitors (RTIs)", "Protease Inhibitors (PI)", "Fusion Inhibitors", "Integrase Inhibitors"],
+                    correct: 1,
+                    rationale: "Ritonavir is a Protease Inhibitor (PI), which prevents the processing of viral proteins."
+                },
+                {
+                    topic: "infectious",
+                    question: "What is the mechanism of action for Terbinafine, an antifungal agent?",
+                    options: ["Binds to ergosterol", "Inhibits 14-α-demethylase", "Inhibits squalene epoxidase", "Inhibits beta-glucan synthesis"],
+                    correct: 2,
+                    rationale: "Terbinafine inhibits squalene epoxidase, which is an earlier step in the ergosterol synthesis pathway."
+                },
+                {
+                    topic: "infectious",
+                    question: "Which feature is characteristic of Gram-negative bacteria?",
+                    options: ["Thick peptidoglycan layer", "Outer lipopolysaccharide wall", "No outer membrane", "Retain crystal violet (purple)"],
+                    correct: 1,
+                    rationale: "Gram-negative bacteria have a complex cell wall with a thin peptidoglycan layer and an outer lipopolysaccharide membrane."
+                },
+                {
+                    topic: "infectious",
+                    question: "Aminoglycosides are bactericidal antibiotics that inhibit protein synthesis by binding to:",
+                    options: ["The 30S ribosomal subunit", "The 50S ribosomal subunit", "DNA gyrase", "RNA polymerase"],
+                    correct: 0,
+                    rationale: "Aminoglycosides (e.g., Gentamicin) and Tetracyclines bind to the 30S ribosomal subunit."
+                },
+                {
+                    topic: "infectious",
+                    question: "Macrolides (e.g., Azithromycin) are bacteriostatic antibiotics that inhibit protein synthesis by binding to:",
+                    options: ["The 30S ribosomal subunit", "The 50S ribosomal subunit", "DNA gyrase", "RNA polymerase"],
+                    correct: 1,
+                    rationale: "Macrolides (e.g., Azithromycin) bind to the 50S ribosomal subunit."
+                },
+                {
+                    topic: "infectious",
+                    question: "Rifampin is an antibiotic that inhibits:",
+                    options: ["DNA-dependent RNA polymerase", "Protein synthesis", "Folic acid synthesis", "Cell wall synthesis"],
+                    correct: 0,
+                    rationale: "Rifampin inhibits nucleic acid synthesis by inhibiting DNA-dependent RNA polymerase."
+                },
+                {
+                    topic: "infectious",
+                    question: "Which of these is a mechanism of acquired antibiotic resistance?",
+                    options: ["Reduced bacterial permeability to the antibiotic", "Altered metabolic pathway", "Enzyme inactivation of the drug", "All of the above"],
+                    correct: 3,
+                    rationale: "All three are valid mechanisms of acquired resistance (along with altered receptors and efflux pumps)."
+                },
+                {
+                    topic: "infectious",
+                    question: "Antiviral drugs are often 'prodrugs', meaning they:",
+                    options: ["Directly kill viruses on contact", "Require metabolic activation by enzymes", "Boost the host immune system", "Are made from natural substances"],
+                    correct: 1,
+                    rationale: "Many antiviral antimetabolites are prodrugs, meaning they must be activated (e.g., phosphorylated) by host-cell or viral enzymes to become effective."
+                },
+                {
+                    topic: "infectious",
+                    question: "Which antifungal class includes both Amphotericin B and Nystatin?",
+                    options: ["Azole antifungals", "Polyene macrolides", "Antiherpetics", "Protease Inhibitors"],
+                    correct: 1,
+                    rationale: "Amphotericin B and Nystatin are both Polyene macrolides."
+                },
+                {
+                    topic: "infectious",
+                    question: "Gram-positive bacteria will appear what color after Gram staining?",
+                    options: ["Pink/Red", "Blue/Purple", "Green", "Colorless"],
+                    correct: 1,
+                    rationale: "Gram-positive bacteria retain the crystal violet/iodine stain and appear Blue/Purple."
+                },
+                {
+                    topic: "infectious",
+                    question: "Gram-negative bacteria will appear what color after Gram staining?",
+                    options: ["Pink/Red", "Blue/Purple", "Yellow", "Black"],
+                    correct: 0,
+                    rationale: "Gram-negative bacteria do not retain the crystal violet and are counterstained with safranin, appearing Pink/Red."
+                },
+                {
+                    topic: "infectious",
+                    question: "What is the target of Penicillin-binding proteins (PBPs)?",
+                    options: ["Transpeptidation reactions", "Folic acid synthesis", "DNA gyrase", "The 30S ribosome"],
+                    correct: 0,
+                    rationale: "Penicillins interact with PBPs to inhibit transpeptidation reactions, which are the final steps in cell-wall synthesis."
+                },
+                {
+                    topic: "infectious",
+                    question: "Tetracyclines inhibit protein synthesis by blocking the attachment of aminoacyl tRNA to which site?",
+                    options: ["The P-site", "The E-site", "The acceptor site (A-site)", "The 50S subunit"],
+                    correct: 2,
+                    rationale: "Tetracyclines (30S) block the attachment of aminoacyl tRNA to the acceptor site (A-site)."
+                },
+                {
+                    topic: "infectious",
+                    question: "Chloramphenicol inhibits protein synthesis by inhibiting the activity of which enzyme?",
+                    options: ["Peptidyltransferase", "DNA gyrase", "RNA polymerase", "Dihydropteroate synthetase"],
+                    correct: 0,
+                    rationale: "Chloramphenicol (50S) inhibits the formation of a peptide bond by inhibiting peptidyltransferase."
+                },
+                {
+                    topic: "infectious",
+                    question: "Macrolides inhibit protein synthesis by inhibiting which step?",
+                    options: ["Initiation", "Amino-acid incorporation", "Formation of peptide bond", "Translocation"],
+                    correct: 3,
+                    rationale: "Macrolides (50S) inhibit translocation of peptidyl-tRNA from the acceptor to the donor site."
+                },
+                {
+                    topic: "infectious",
+                    question: "Quinolones inhibit DNA gyrase (Topoisomerase II) in which type of bacteria?",
+                    options: ["Gram-negative", "Gram-positive", "All bacteria", "Fungi"],
+                    correct: 0,
+                    rationale: "The diagram shows Quinolones inhibit DNA gyrase in Gram-negative bacteria."
+                },
+                {
+                    topic: "infectious",
+                    question: "Quinolones inhibit Topoisomerase IV in which type of bacteria?",
+                    options: ["Gram-negative", "Gram-positive", "All bacteria", "Viruses"],
+                    correct: 1,
+                    rationale: "The diagram shows Quinolones inhibit Topoisomerase IV in Gram-positive bacteria."
+                },
+                {
+                    topic: "infectious",
+                    question: "Sulfonamides inhibit which enzyme in the folic acid synthesis pathway?",
+                    options: ["Dihydropteroate synthetase", "Dihydrofolate reductase", "DNA gyrase", "PABA"],
+                    correct: 0,
+                    rationale: "Sulfonamides inhibit Dihydropteroate synthetase."
+                },
+                {
+                    topic: "infectious",
+                    question: "Trimethoprim inhibits which enzyme in the folic acid synthesis pathway?",
+                    options: ["Dihydropteroate synthetase", "Dihydrofolate reductase", "Peptidyltransferase", "PABA"],
+                    correct: 1,
+                    rationale: "Trimethoprim inhibits Dihydrofolate reductase."
+                },
+                {
+                    topic: "infectious",
+                    question: "Which of these is NOT listed as a misuse of antibiotics?",
+                    options: ["Treatment of diseases caused by viruses", "Improper dosage", "Using a combination of antibiotics for TB", "Therapy of fever of unknown origin"],
+                    correct: 2,
+                    rationale: "Using a combination of antibiotics is listed as a way to *prevent* resistance in diseases like TB, not a misuse."
+                },
+                {
+                    topic: "infectious",
+                    question: "An altered receptor for the drug is a mechanism of resistance. Which abbreviation represents an altered receptor?",
+                    options: ["PBPs", "PABA", "RTIs", "DNA"],
+                    correct: 0,
+                    rationale: "Altered Penicillin-Binding Proteins (PBPs) are a classic example of an altered receptor, conferring resistance to penicillins."
+                },
+                {
+                    topic: "infectious",
+                    question: "Fungal cell walls are composed largely of which substance (rather than peptidoglycan)?",
+                    options: ["Ergosterol", "Chitin", "Squalene", "Lanosterol"],
+                    correct: 1,
+                    rationale: "Unlike bacteria, fungi are eukaryotes with rigid cell walls composed largely of chitin."
+                }
+            ];
+
+
+            // --- DOM Element References ---
+            const themeSwitcher = document.getElementById('theme-switcher');
+            const fontSwitcher = document.getElementById('font-switcher');
+            const colorSwitcher = document.getElementById('color-switcher');
+
+            const navButtons = document.querySelectorAll('.nav-button');
+            const contentSections = document.querySelectorAll('.content-section');
+            const openQuizBtn = document.getElementById('open-quiz-btn');
+            const quizModal = document.getElementById('quiz-modal');
+            const quizCloseBtn = document.getElementById('quiz-close-btn');
+            const quizSoundToggle = document.getElementById('quiz-sound-toggle');
+
+            // Quiz Views
+            const quizTitle = document.getElementById('quiz-title');
+            const settingsView = document.getElementById('quiz-settings-view');
+            const gameplayView = document.getElementById('quiz-gameplay-view');
+            const resultsView = document.getElementById('quiz-results-view');
+            const reviewView = document.getElementById('quiz-review-view');
+            
+            // Quiz Footers
+            const gameplayFooter = document.getElementById('quiz-gameplay-footer');
+            const reviewFooter = document.getElementById('quiz-review-footer');
+
+            // Settings
+            const numQuestionsSelect = document.getElementById('quiz-num-questions');
+            const timerSelect = document.getElementById('quiz-timer');
+            const startQuizBtn = document.getElementById('quiz-start-btn');
+
+            // Gameplay
+            const currentQEl = document.getElementById('quiz-current-q');
+            const totalQEl = document.getElementById('quiz-total-q');
+            const scoreEl = document.getElementById('quiz-score');
+            const timerContainer = document.getElementById('quiz-timer-container');
+            const timerBar = document.getElementById('quiz-timer-bar');
+            const questionTextEl = document.getElementById('quiz-question-text');
+            const answerOptionsEl = document.getElementById('quiz-answer-options');
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const endQuizBtn = document.getElementById('quiz-end-btn');
+            const nextBtn = document.getElementById('quiz-next-btn');
+            
+            // NEW: Per-Answer Animation Container
+            const answerAnimationContainer = document.getElementById('answer-animation-container');
+
+            // Results
+            const celebrationEl = document.getElementById('quiz-results-celebration');
+            const finalScoreEl = document.getElementById('quiz-final-score');
+            const finalTotalEl = document.getElementById('quiz-final-total');
+            const summaryEl = document.getElementById('quiz-results-summary');
+            const reviewBtn = document.getElementById('quiz-review-btn');
+            const restartBtn = document.getElementById('quiz-restart-btn');
+
+            // Review
+            const reviewItemsEl = document.getElementById('quiz-review-items');
+            const backToResultsBtn = document.getElementById('quiz-back-to-results-btn');
+            
+            // NEW: Celebration container
+            const celebrationContainer = document.getElementById('celebration-animation-container');
+
+            // --- App State ---
+            let soundEnabled = true;
+            let currentQuizQuestions = [];
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let timerSetting = 30; // 30 seconds default
+            let timerId = null;
+            let timeLeft = 0;
+            let userAnswers = []; // To store { question, selected, correct, rationale }
+
+            // --- Sound Synthesis (Tone.js) ---
+            const clickSynth = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.005, decay: 0.1, sustain: 0, release: 0.1 } }).toDestination();
+            const correctSynth = new Tone.MonoSynth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.005, decay: 0.2, sustain: 0, release: 0.1 } }).toDestination();
+            const incorrectSynth = new Tone.MonoSynth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.1 } }).toDestination();
+            const celebrateSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+
+            function playSound(type) {
+                if (!soundEnabled) return;
+                try {
+                    Tone.start(); // Ensure audio context is running
+                    if (type === 'click') {
+                        clickSynth.triggerAttackRelease('C4', '8n');
+                    } else if (type === 'correct') {
+                        correctSynth.triggerAttackRelease('C5', '8n', Tone.now());
+                        correctSynth.triggerAttackRelease('G5', '8n', Tone.now() + 0.1);
+                    } else if (type === 'incorrect') {
+                        incorrectSynth.triggerAttackRelease('C3', '4n');
+                    } else if (type === 'celebrate') {
+                        const now = Tone.now();
+                        celebrateSynth.triggerAttackRelease(['C4', 'E4', 'G4'], '8n', now);
+                        celebrateSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now + 0.2);
+                    }
+                } catch (e) {
+                    console.error("Tone.js error:", e);
+                }
+            }
+
+            // --- Customization Logic ---
+            const root = document.documentElement;
+
+            // 1. Font Switcher
+            function applyFont(fontFamily) {
+                root.style.setProperty('--font-main', fontFamily);
+                // Set accent font to the first font in the stack (e.g., 'Lobster' from 'Lobster, cursive')
+                root.style.setProperty('--font-accent', fontFamily.split(',')[0]);
+            }
+            fontSwitcher.addEventListener('change', (e) => {
+                applyFont(e.target.value);
+                playSound('click');
+            });
+            
+            // 2. Color Switcher
+            function applyAccentColor(colorName) {
+                const isGlass = document.body.classList.contains('theme-glassmorphism');
+                
+                switch (colorName) {
+                    case 'green':
+                        root.style.setProperty('--bg-button', isGlass ? 'rgba(34, 197, 94, 0.7)' : '#22c55e');
+                        root.style.setProperty('--bg-button-hover', isGlass ? 'rgba(34, 197, 94, 0.9)' : '#16a34a');
+                        root.style.setProperty('--bg-button-accent', isGlass ? 'rgba(21, 128, 61, 0.8)' : '#15803d');
+                        root.style.setProperty('--border-accent', isGlass ? 'rgba(34, 197, 94, 0.8)' : '#22c55e');
+                        root.style.setProperty('--text-link', isGlass ? '#166534' : '#16a34a');
+                        break;
+                    case 'red':
+                        root.style.setProperty('--bg-button', isGlass ? 'rgba(239, 68, 68, 0.7)' : '#ef4444');
+                        root.style.setProperty('--bg-button-hover', isGlass ? 'rgba(239, 68, 68, 0.9)' : '#dc2626');
+                        root.style.setProperty('--bg-button-accent', isGlass ? 'rgba(185, 28, 28, 0.8)' : '#b91c1c');
+                        root.style.setProperty('--border-accent', isGlass ? 'rgba(239, 68, 68, 0.8)' : '#ef4444');
+                        root.style.setProperty('--text-link', isGlass ? '#991b1b' : '#dc2626');
+                        break;
+                    case 'purple':
+                        root.style.setProperty('--bg-button', isGlass ? 'rgba(139, 92, 246, 0.7)' : '#8b5cf6');
+                        root.style.setProperty('--bg-button-hover', isGlass ? 'rgba(139, 92, 246, 0.9)' : '#7c3aed');
+                        root.style.setProperty('--bg-button-accent', isGlass ? 'rgba(109, 40, 217, 0.8)' : '#6d28d9');
+                        root.style.setProperty('--border-accent', isGlass ? 'rgba(139, 92, 246, 0.8)' : '#8b5cf6');
+                        root.style.setProperty('--text-link', isGlass ? '#5b21b6' : '#7c3aed');
+                        break;
+                    case 'orange':
+                        root.style.setProperty('--bg-button', isGlass ? 'rgba(249, 115, 22, 0.7)' : '#f97316');
+                        root.style.setProperty('--bg-button-hover', isGlass ? 'rgba(249, 115, 22, 0.9)' : '#ea580c');
+                        root.style.setProperty('--bg-button-accent', isGlass ? 'rgba(194, 65, 12, 0.8)' : '#c2410c');
+                        root.style.setProperty('--border-accent', isGlass ? 'rgba(249, 115, 22, 0.8)' : '#f97316');
+                        root.style.setProperty('--text-link', isGlass ? '#9a3412' : '#ea580c');
+                        break;
+                    case 'blue':
+                    default:
+                        root.style.setProperty('--bg-button', isGlass ? 'rgba(59, 130, 246, 0.7)' : '#3b82f6');
+                        root.style.setProperty('--bg-button-hover', isGlass ? 'rgba(59, 130, 246, 0.9)' : '#2563eb');
+                        root.style.setProperty('--bg-button-accent', isGlass ? 'rgba(37, 99, 235, 0.8)' : '#1d4ed8');
+                        root.style.setProperty('--border-accent', isGlass ? 'rgba(59, 130, 246, 0.8)' : '#3b82f6');
+                        root.style.setProperty('--text-link', isGlass ? '#1e40af' : '#2563eb');
+                        break;
+                }
+            }
+            colorSwitcher.addEventListener('change', (e) => {
+                applyAccentColor(e.target.value);
+                playSound('click');
+            });
+
+            // 3. Theme Switcher
+            themeSwitcher.addEventListener('change', (e) => {
+                document.body.className = e.target.value;
+                playSound('click');
+                
+                // Set default font and color for the new theme
+                // This allows the color/font switchers to work *on top of* theme defaults
+                let defaultFont = "'Inter', sans-serif";
+                let defaultColor = 'blue';
+
+                switch(e.target.value) {
+                    case 'theme-dark':
+                        defaultColor = 'blue';
+                        break;
+                    case 'theme-glassmorphism':
+                        defaultColor = 'blue';
+                        break;
+                    case 'theme-neo-brutalism':
+                        defaultFont = "'Space Mono', monospace";
+                        defaultColor = 'red'; // Just an example, let's make it 'red'
+                        break;
+                    case 'theme-retro':
+                        defaultFont = "'Pixelify Sans', sans-serif";
+                        defaultColor = 'red';
+                        break;
+                    case 'theme-organic':
+                        defaultColor = 'green';
+                        break;
+                    case 'theme-cyberpunk':
+                        defaultFont = "'Space Mono', monospace";
+                        defaultColor = 'purple'; // Overridden by CSS, but let's set a base
+                        break;
+                }
+                
+                applyFont(defaultFont);
+                fontSwitcher.value = defaultFont;
+                
+                // Re-apply accent color AFTER changing theme to handle Glassmorphism
+                applyAccentColor(colorSwitcher.value);
+            });
+            
+            // Set initial font and color on load
+            applyFont(fontSwitcher.value);
+            applyAccentColor(colorSwitcher.value);
+
+
+            // --- Navigation Logic ---
+            function showSection(sectionId) {
+                // Hide all content sections
+                contentSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Deactivate all nav buttons
+                navButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+                // Show the target section
+                const activeSection = document.getElementById(sectionId);
+                if (activeSection) {
+                    activeSection.classList.add('active');
+                }
+                
+                // Activate the target nav button
+                const activeButton = document.querySelector(`.nav-button[data-section="${sectionId}"]`);
+                if (activeButton) {
+                    activeButton.classList.add('active');
+                }
+            }
+
+            // Add click listeners to nav buttons
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const sectionId = btn.getAttribute('data-section');
+                    if (sectionId !== 'quiz') {
+                        showSection(sectionId);
+                    } else {
+                        // Special case for quiz button, just light it up
+                        navButtons.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        // And open the modal
+                        openQuizModal();
+                    }
+                    playSound('click');
+                });
+            });
+
+            // Set initial section
+            showSection('respiratory');
+            // But highlight the quiz button initially
+            navButtons.forEach(b => b.classList.remove('active'));
+            document.querySelector('.nav-button[data-section="quiz"]').classList.add('active');
+
+
+            // --- Quiz Modal Logic ---
+            function openQuizModal() {
+                quizModal.classList.remove('hidden');
+                showQuizView('settings');
+            }
+
+            function closeQuizModal() {
+                quizModal.classList.add('hidden');
+                stopTimer();
+            }
+
+            function showQuizView(viewName) {
+                // Hide all views and footers
+                settingsView.classList.add('hidden');
+                gameplayView.classList.add('hidden');
+                resultsView.classList.add('hidden');
+                reviewView.classList.add('hidden');
+                gameplayFooter.classList.add('hidden');
+                reviewFooter.classList.add('hidden');
+
+                // Show the requested view
+                if (viewName === 'settings') {
+                    quizTitle.textContent = "Quiz Settings";
+                    settingsView.classList.remove('hidden');
+                } else if (viewName === 'gameplay') {
+                    quizTitle.textContent = "Quiz Time!";
+                    gameplayView.classList.remove('hidden');
+                    gameplayFooter.classList.remove('hidden');
+                } else if (viewName === 'results') {
+                    quizTitle.textContent = "Quiz Results";
+                    resultsView.classList.remove('hidden');
+                } else if (viewName === 'review') {
+                    quizTitle.textContent = "Review Answers";
+                    reviewView.classList.remove('hidden');
+                    reviewFooter.classList.remove('hidden');
+                }
+            }
+
+            // Toggle Sound
+            quizSoundToggle.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                quizSoundToggle.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+                if(soundEnabled) playSound('click');
+            });
+
+            // Open/Close Modal
+            openQuizBtn.addEventListener('click', openQuizModal);
+            quizCloseBtn.addEventListener('click', () => {
+                playSound('click');
+                closeQuizModal();
+            });
+
+            // --- Quiz Gameplay Logic ---
+
+            // Start Quiz
+            startQuizBtn.addEventListener('click', () => {
+                playSound('click');
+                const numQuestions = parseInt(numQuestionsSelect.value);
+                timerSetting = parseInt(timerSelect.value);
+
+                // Shuffle and slice questions
+                currentQuizQuestions = allQuizQuestions.sort(() => 0.5 - Math.random()).slice(0, numQuestions);
+                
+                // Reset state
+                currentQuestionIndex = 0;
+                score = 0;
+                userAnswers = [];
+                scoreEl.textContent = score;
+                totalQEl.textContent = currentQuizQuestions.length;
+
+                showQuizView('gameplay');
+                loadQuestion();
+            });
+            
+            // Load a question
+            function loadQuestion() {
+                if (currentQuestionIndex >= currentQuizQuestions.length) {
+                    showResults();
+                    return;
+                }
+                
+                // NEW: Clear per-answer animations
+                answerAnimationContainer.innerHTML = '';
+
+                // Reset feedback
+                feedbackEl.classList.add('hidden');
+                feedbackEl.textContent = '';
+                nextBtn.textContent = "Skip";
+                
+                const q = currentQuizQuestions[currentQuestionIndex];
+                
+                currentQEl.textContent = currentQuestionIndex + 1;
+                questionTextEl.textContent = q.question;
+
+                // Clear old options
+                answerOptionsEl.innerHTML = '';
+                q.options.forEach((option, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quiz-answer-btn';
+                    btn.textContent = option;
+                    btn.dataset.index = index;
+                    btn.addEventListener('click', selectAnswer);
+                    answerOptionsEl.appendChild(btn);
+                });
+
+                startTimer();
+            }
+            
+            // Select an answer
+            function selectAnswer(e) {
+                stopTimer();
+                const selectedIndex = parseInt(e.target.dataset.index);
+                const q = currentQuizQuestions[currentQuestionIndex];
+                const correctIndex = q.correct;
+                const isCorrect = (selectedIndex === correctIndex);
+
+                // Store answer for review
+                userAnswers.push({
+                    question: q.question,
+                    options: q.options,
+                    selected: selectedIndex,
+                    correct: correctIndex,
+                    rationale: q.rationale,
+                    status: 'answered'
+                });
+
+                // Update score and UI
+                if (isCorrect) {
+                    playSound('correct');
+                    score++;
+                    scoreEl.textContent = score;
+                    feedbackEl.textContent = `Correct! ${q.rationale}`;
+                    feedbackEl.className = 'quiz-feedback correct';
+                    triggerCorrectAnimation(); // NEW
+                } else {
+                    playSound('incorrect');
+                    feedbackEl.textContent = `Incorrect. ${q.rationale}`;
+                    feedbackEl.className = 'quiz-feedback incorrect';
+                    triggerIncorrectAnimation(); // NEW
+                }
+                feedbackEl.classList.remove('hidden');
+
+                // Style buttons
+                const answerBtns = answerOptionsEl.querySelectorAll('.quiz-answer-btn');
+                answerBtns.forEach((btn, index) => {
+                    btn.disabled = true;
+                    if (index === correctIndex) {
+                        btn.classList.add('correct');
+                    } else if (index === selectedIndex) {
+                        btn.classList.add('incorrect');
+                    }
+                });
+
+                nextBtn.textContent = "Next";
+            }
+            
+            // Go to next question (or skip)
+            nextBtn.addEventListener('click', () => {
+                playSound('click');
+                const isSkipping = (nextBtn.textContent === "Skip");
+
+                if (isSkipping) {
+                    stopTimer();
+                    const q = currentQuizQuestions[currentQuestionIndex];
+                    // Store skipped answer
+                    userAnswers.push({
+                        question: q.question,
+                        options: q.options,
+                        selected: -1, // -1 for skipped
+                        correct: q.correct,
+                        rationale: q.rationale,
+                        status: 'skipped'
+                    });
+                }
+                
+                currentQuestionIndex++;
+                loadQuestion();
+            });
+
+            // End Quiz button
+            endQuizBtn.addEventListener('click', () => {
+                playSound('click');
+                stopTimer();
+                showResults();
+            });
+
+            // --- Timer Logic ---
+            function startTimer() {
+                if (timerSetting === 0) {
+                    timerContainer.classList.add('hidden');
+                    return;
+                }
+                
+                timerContainer.classList.remove('hidden');
+                stopTimer(); // Clear any existing timer
+                timeLeft = timerSetting;
+                updateTimerBar();
+
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    updateTimerBar();
+                    if (timeLeft <= 0) {
+                        playSound('incorrect');
+                        stopTimer();
+                        handleTimeUp();
+                    } else if (timeLeft <= 10) {
+                        timerBar.classList.add('flashing');
+                    }
+                }, 1000);
+            }
+
+            function stopTimer() {
+                clearInterval(timerId);
+                timerId = null;
+                timerBar.classList.remove('flashing');
+            }
+            
+            function updateTimerBar() {
+                const percentage = (timeLeft / timerSetting) * 100;
+                timerBar.style.width = `${percentage}%`;
+            }
+
+            function handleTimeUp() {
+                // Auto-skip
+                const q = currentQuizQuestions[currentQuestionIndex];
+                userAnswers.push({
+                    question: q.question,
+                    options: q.options,
+                    selected: -1,
+                    correct: q.correct,
+                    rationale: q.rationale,
+                    status: 'skipped'
+                });
+                
+                feedbackEl.textContent = `Time's up! ${q.rationale}`;
+                feedbackEl.className = 'quiz-feedback incorrect';
+                feedbackEl.classList.remove('hidden');
+
+                // Disable buttons
+                const answerBtns = answerOptionsEl.querySelectorAll('.quiz-answer-btn');
+                answerBtns.forEach((btn, index) => {
+                    btn.disabled = true;
+                    if (index === q.correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+                
+                nextBtn.textContent = "Next";
+            }
+
+            // --- Results & Review Logic ---
+            function showResults() {
+                stopTimer();
+                showQuizView('results');
+                playSound('celebrate');
+                
+                // NEW: Randomized celebration
+                const randAnim = Math.random();
+                if (randAnim < 0.5) {
+                    startConfetti();
+                } else {
+                    startBalloons();
+                }
+                
+                finalScoreEl.textContent = score;
+                finalTotalEl.textContent = currentQuizQuestions.length;
+
+                const percentage = (score / currentQuizQuestions.length) * 100;
+                if (percentage >= 80) {
+                    summaryEl.textContent = "Excellent work! You're a pharmacology pro!";
+                    celebrationEl.textContent = '🏆';
+                } else if (percentage >= 50) {
+                    summaryEl.textContent = "Great job! Keep reviewing and you'll nail it.";
+                    celebrationEl.textContent = '🎉';
+                } else {
+                    summaryEl.textContent = "Good effort. Review your answers and try again!";
+                    celebrationEl.textContent = '📚';
+                }
+            }
+            
+            // Restart quiz
+            restartBtn.addEventListener('click', () => {
+                playSound('click');
+                stopAnimations(); // NEW
+                showQuizView('settings');
+            });
+            
+            // Show review screen
+            reviewBtn.addEventListener('click', () => {
+                playSound('click');
+                stopAnimations(); // NEW
+                showQuizView('review');
+                buildReview();
+            });
+            
+            // Back to results from review
+            backToResultsBtn.addEventListener('click', () => {
+                playSound('click');
+                showQuizView('results');
+            });
+            
+            // Build the review list
+            function buildReview() {
+                reviewItemsEl.innerHTML = '';
+                userAnswers.forEach((answer, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'quiz-review-item';
+                    
+                    let optionsHtml = '';
+                    answer.options.forEach((option, i) => {
+                        let className = 'quiz-review-answer';
+                        if (i === answer.correct) {
+                            className += ' correct';
+                        } else if (i === answer.selected) {
+                            className += ' your-answer-incorrect';
+                        }
+                        
+                        let label = '';
+                        if (i === answer.correct) label = ' (Correct)';
+                        if (i === answer.selected && i !== answer.correct) label = ' (Your Answer)';
+                        
+                        optionsHtml += `<div class="${className}">${option} ${label}</div>`;
+                    });
+
+                    if (answer.status === 'skipped') {
+                        optionsHtml += `<div class="quiz-review-answer skipped">You skipped this question.</div>`;
+                    }
+                    
+                    item.innerHTML = `
+                        <h4 class="quiz-review-question">${index + 1}. ${answer.question}</h4>
+                        ${optionsHtml}
+                        <p class="quiz-review-rationale"><strong>Rationale:</strong> ${answer.rationale}</p>
+                    `;
+                    reviewItemsEl.appendChild(item);
+                });
+            }
+
+            // --- NEW: Per-Answer Animation Functions ---
+            
+            function triggerCorrectAnimation() {
+                const rand = Math.random();
+                if (rand < 0.33) {
+                    createConfettiAnimation();
+                } else if (rand < 0.66) {
+                    createBalloonAnimation();
+                } else {
+                    createFireworkAnimation();
+                }
+            }
+            
+            function triggerIncorrectAnimation() {
+                createThumbDownAnimation();
+            }
+            
+            function createThumbDownAnimation() {
+                const thumb = document.createElement('div');
+                thumb.className = 'thumb-down';
+                thumb.textContent = '👎';
+                thumb.style.left = `${Math.random() * 80 + 10}%`; // Random horizontal start
+                answerAnimationContainer.appendChild(thumb);
+                
+                setTimeout(() => {
+                    thumb.remove();
+                }, 1500); // Remove after animation
+            }
+            
+            function createConfettiAnimation() {
+                const colors = ['#3b82f6', '#22c55e', '#ef4444', '#8b5cf6', '#f97316'];
+                for (let i = 0; i < 20; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'mini-confetti-piece';
+                    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.left = `${Math.random() * 100}%`;
+                    piece.style.animationDelay = `${Math.random() * 0.2}s`;
+                    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    answerAnimationContainer.appendChild(piece);
+                    
+                    setTimeout(() => {
+                        piece.remove();
+                    }, 2000); // Remove after animation
+                }
+            }
+            
+            function createBalloonAnimation() {
+                const colors = ['#3b82f6', '#22c55e', '#ef4444', '#8b5cf6', '#f97316'];
+                for (let i = 0; i < 3; i++) {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'mini-balloon';
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    balloon.style.backgroundColor = color;
+                    balloon.style.left = `${Math.random() * 80 + 10}%`;
+                    balloon.style.animationDelay = `${Math.random() * 0.5}s`;
+                    answerAnimationContainer.appendChild(balloon);
+                    
+                    setTimeout(() => {
+                        balloon.remove();
+                    }, 2500); // Remove after animation
+                }
+            }
+            
+            function createFireworkAnimation() {
+                const colors = ['#3b82f6', '#22c55e', '#ef4444', '#8b5cf6', '#f97316'];
+                const startX = Math.random() * 80 + 10;
+                const startY = Math.random() * 50 + 50; // Explode lower down
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                for (let i = 0; i < 30; i++) { // 30 particles
+                    const particle = document.createElement('div');
+                    particle.className = 'mini-firework';
+                    particle.style.backgroundColor = color;
+                    particle.style.left = `${startX}%`;
+                    particle.style.top = `${startY}%`;
+                    
+                    const angle = Math.random() * 360;
+                    const distance = Math.random() * 50 + 20;
+                    
+                    const x = Math.cos(angle * Math.PI / 180) * distance;
+                    const y = Math.sin(angle * Math.PI / 180) * distance;
+                    
+                    // We need to apply the end state for the animation
+                    // The @keyframes does the transform from scale(0.5) to scale(3)
+                    // We'll use JS to set the final position
+                    particle.style.transform = `translate(${x}px, ${y}px) scale(0.5)`;
+                    
+                    answerAnimationContainer.appendChild(particle);
+
+                    // Trigger the animation (this is a bit of a hack, but works)
+                    // We re-set the transform in a timeout to trigger the animation
+                    setTimeout(() => {
+                         particle.style.transform = `translate(${x}px, ${y}px) scale(3)`;
+                    }, 10);
+                    
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 700); // Remove after animation
+                }
+            }
+
+
+            // --- NEW: End-of-Quiz Animation Functions ---
+            
+            function stopAnimations() {
+                if (celebrationContainer) {
+                    celebrationContainer.innerHTML = '';
+                }
+            }
+
+            function startConfetti() {
+                stopAnimations();
+                const colors = ['#3b82f6', '#22c55e', '#ef4444', '#8b5cf6', '#f97316', '#f5f5f5'];
+                for (let i = 0; i < 100; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'confetti-piece';
+                    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.left = `${Math.random() * 100}%`;
+                    piece.style.animationDelay = `${Math.random() * 5}s`;
+                    piece.style.opacity = `${Math.random() + 0.2}`;
+                    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    celebrationContainer.appendChild(piece);
+                }
+            }
+
+            function startBalloons() {
+                stopAnimations();
+                const colors = ['#3b82f6', '#22c55e', '#ef4444', '#8b5cf6', '#f97316'];
+                for (let i = 0; i < 15; i++) {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon';
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    balloon.style.backgroundColor = color;
+                    balloon.style.left = `${Math.random() * 90}%`;
+                    balloon.style.animationDelay = `${Math.random() * 5}s`;
+                    balloon.style.setProperty('--drift', Math.random()); // For CSS animation
+                    celebrationContainer.appendChild(balloon);
+                }
+            }
+
+        });
+    </script>
+</body>
+</html>
